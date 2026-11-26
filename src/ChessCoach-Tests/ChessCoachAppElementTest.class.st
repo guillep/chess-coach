@@ -440,7 +440,6 @@ ChessCoachAppElementTest >> testLoadMoreButtonIsVisibleBelowTheList [
 	buttonBounds := app loadMoreButton bounds inSpace bounds.
 	self assert: buttonBounds height > 0.
 	self assert: buttonBounds bottom <= 700.
-	self assert: app gameTable width equals: 630.
 	target := app space root findMouseEventTargetAt: buttonBounds center.
 	self assert: (target == app loadMoreButton or: [
 			 target allParentsInclude: app loadMoreButton ])
@@ -918,6 +917,19 @@ ChessCoachAppElementTest >> testTheGameListScrollbarIsBesideTheRows [
 	self
 		assert: app gameList innerElement bounds inSpace bottom
 		closeTo: app gameList bounds inSpace bottom - app gameList padding bottom
+]
+
+{ #category : 'tests' }
+ChessCoachAppElementTest >> testTheGamePaneIsAsWideAsTheCoachPanelAndTheTableTakesTheRest [
+
+	| table pane |
+	scripter space extent: 1400 @ 800.
+	app showPage: #Games.
+	scripter settle.
+	table := app gameTable.
+	pane := table parent children last.
+	self assert: pane width equals: 360.
+	self assert: table width + table margin right + pane width equals: table parent width
 ]
 
 { #category : 'tests' }

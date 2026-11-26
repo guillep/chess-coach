@@ -309,10 +309,10 @@ ChessCoachAppElement >> newFilterSelect: someAssociations [
 
 { #category : 'initialization' }
 ChessCoachAppElement >> newGameTable [
-	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games"
+	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games. It takes the width the selected game's pane leaves."
 
 	gameTable := MMTableElement new
-		             width: 630;
+		             hMatchParent;
 		             vMatchParent;
 		             margin: (BlInsets right: 12);
 		             yourself.
@@ -369,7 +369,7 @@ ChessCoachAppElement >> newGameTable [
 
 { #category : 'initialization' }
 ChessCoachAppElement >> newGamesPage [
-	"A bar with the time control and review filters, Refresh and Load more; below it the game table and the selected game"
+	"A bar with the time control and review filters, Refresh and Load more; below it the game table and the selected game, in a pane as wide as the coach's panel"
 
 	| bar body |
 	speedSelect := self newFilterSelect: self speedChoices.
@@ -400,7 +400,8 @@ ChessCoachAppElement >> newGamesPage [
 		       yourself.
 	analysisPane := ToElement new
 		                layout: BlFrameLayout new;
-		                matchParent;
+		                width: 360;
+		                vMatchParent;
 		                yourself.
 	body := ToElement new
 		        layout: BlLinearLayout horizontal;

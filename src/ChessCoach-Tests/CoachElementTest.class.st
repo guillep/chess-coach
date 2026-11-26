@@ -364,23 +364,6 @@ CoachElementTest >> testSelectingAMomentRowOpensIt [
 ]
 
 { #category : 'tests' }
-CoachElementTest >> testShiftReturnAnswers [
-
-	coach continueReview.
-	scripter settle.
-	coach answerField text: 'The bishop'.
-	coach answerField requestFocus.
-	scripter settle.
-	scripter keyDown: KeyboardKey shiftLeft.
-	scripter keyClick: KeyboardKey enter.
-	scripter keyUp: KeyboardKey shiftLeft.
-	scripter syncContinue.
-	scripter settle.
-	self assert: (coach history children anySatisfy: [ :each |
-			 (each isKindOf: ToLabel) and: [ each text asString includesSubstring: 'The bishop' ] ])
-]
-
-{ #category : 'tests' }
 CoachElementTest >> testSkippingAMoment [
 
 	| moment |

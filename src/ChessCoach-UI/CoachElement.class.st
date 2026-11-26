@@ -112,7 +112,7 @@ CoachElement >> buildBoardAnswer [
 					 'Your move is already marked in blue. Mark a move again to remove it.') ].
 	review currentQuestion expectsOneMove ifTrue: [
 			currentZone addChild: (self paragraph:
-					 'Play one move for your opponent; another move replaces it. Done with nothing marked means you don''t see it.') ].
+					 'Find your opponent''s best reply: play it on the board. Done with nothing marked means you don''t see it.') ].
 	currentZone addChild: (ChessCoachWidgets
 			 primaryButton: 'Done'
 			 icon: 'filled_arrowforward'

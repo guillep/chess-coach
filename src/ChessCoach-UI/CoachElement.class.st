@@ -389,8 +389,7 @@ CoachElement >> buildReportNumbers [
 { #category : 'building' }
 CoachElement >> buildReportTime [
 
-	| times reviewed |
-	times := session reviewTimes.
+	| reviewed |
 	reviewed := review reviewedMoments size.
 	currentZone addChild:
 		(self paragraph: ('Total {1} · marking {2}' format: {
@@ -399,9 +398,8 @@ CoachElement >> buildReportTime [
 	reviewed > 0 ifTrue: [
 			currentZone addChild:
 				(self paragraph:
-					 ('Per moment: {1} here, {2} on average' format: {
-							  (self minutes: review reviewingSeconds / reviewed).
-							  (self minutes: times secondsPerMoment) })) ].
+					 ('Average per moment: {1}' format:
+						  { (self minutes: review reviewingSeconds / reviewed) })) ].
 	review timeBox ifNotNil: [ :minutes |
 			currentZone addChild:
 				(self paragraph: ('Time box: {1} min, {2} used' format: {

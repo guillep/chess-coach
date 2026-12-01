@@ -700,7 +700,7 @@ ChessCoachAppElementTest >> testSettingsPage [
 	settings chessComField text: 'Bob'.
 	"A second click on the same button right away would count as a double click"
 	settings validateChessCom.
-	scripter pulse.
+	scripter settle.
 	self assert: session chessComUsername equals: 'Bob'.
 	settings showSection: 'Analysis'.
 	scripter pulse.

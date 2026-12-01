@@ -294,16 +294,17 @@ ChessCoachAppElement >> newDashboard [
 ]
 
 { #category : 'initialization' }
-ChessCoachAppElement >> newFilterSelect: someAssociations [
-	"A dropdown of label -> value, the first selected, that reloads the table"
+ChessCoachAppElement >> newFilterSelect: someAssociations setting: aKey [
+	"A dropdown of label -> value that remembers its choice in the settings under aKey and reloads the table"
 
 	| select |
 	select := (MMWidgets dropdown: someAssociations)
 		          width: 190;
 		          yourself.
-	select
-		addEventHandlerOn: ToSelectChangedEvent
-		do: [ :event | session ifNotNil: [ self updateFromSession ] ].
+	select addEventHandlerOn: ToSelectChangedEvent do: [ :event |
+			session ifNotNil: [
+					session settings at: aKey put: select selectedDataItem value.
+					self updateFromSession ] ].
 	^ select
 ]
 
@@ -372,21 +373,17 @@ ChessCoachAppElement >> newGamesPage [
 	"A bar with the time control and review filters, Refresh and Load more; below it the game table and the selected game, in a pane as wide as the coach's panel"
 
 	| bar body |
-	speedSelect := self newFilterSelect: self speedChoices.
-	reviewSelect := self newFilterSelect: self reviewChoices.
+	speedSelect := self newFilterSelect: self speedChoices setting: 'gamesSpeed'.
+	reviewSelect := self newFilterSelect: self reviewChoices setting: 'gamesReview'.
 	refreshButton := ToButton new
 		                 labelText: 'Refresh';
-		                 tooltipString:
-			                 'Download the games played since your newest one';
-		                 clickAction: [
-			                 self runInBackground: [ session refresh ] ];
+		                 tooltipString: 'Download the games played since your newest one';
+		                 clickAction: [ self runInBackground: [ session refresh ] ];
 		                 yourself.
 	loadMoreButton := ToButton new
 		                  labelText: 'Load more';
-		                  tooltipString:
-			                  'Download older games (see Settings → Games per Load more)';
-		                  clickAction: [
-			                  self runInBackground: [ session loadMoreGames ] ];
+		                  tooltipString: 'Download older games (see Settings → Games per Load more)';
+		                  clickAction: [ self runInBackground: [ session loadMoreGames ] ];
 		                  yourself.
 	bar := ToElement new
 		       layout: (BlLinearLayout horizontal cellSpacing: 8);
@@ -412,8 +409,7 @@ ChessCoachAppElement >> newGamesPage [
 	self showDefaultPane.
 	^ ChessCoachWidgets
 		  page: 'Games'
-		  subtitle:
-		  'Your downloaded games. Pick one to see it, or start a new analysis with the coach.'
+		  subtitle: 'Your downloaded games. Pick one to see it, or start a new analysis with the coach.'
 		  body: (ToElement new
 				   layout: BlLinearLayout vertical;
 				   matchParent;
@@ -630,6 +626,16 @@ ChessCoachAppElement >> refreshButton [
 	^ refreshButton
 ]
 
+{ #category : 'actions' }
+ChessCoachAppElement >> restoreGameFilters [
+	"Select the Games filters remembered in the settings; a value no longer offered selects the first choice"
+
+	speedSelect selecter selectIndex:
+		(((self speedChoices collect: [ :each | each value ]) indexOf: (session settings at: 'gamesSpeed')) max: 1).
+	reviewSelect selecter selectIndex:
+		(((self reviewChoices collect: [ :each | each value ]) indexOf: (session settings at: 'gamesReview')) max: 1)
+]
+
 { #category : 'accessing' }
 ChessCoachAppElement >> reviewChoices [
 
@@ -703,20 +709,17 @@ ChessCoachAppElement >> session: aChessCoachSession [
 	"Connect to the session and open on Home. The first time, run the setup wizard."
 
 	super session: aChessCoachSession.
-	session announcer
-		when: ChessCoachSessionChanged
-		do: [ :announcement | self inUIDo: [ self updateFromSession ] ]
-		for: self.
+	session announcer when: ChessCoachSessionChanged do: [ :announcement | self inUIDo: [ self updateFromSession ] ] for: self.
 	session announcer
 		when: AnalysisQueueChanged
-		do: [ :announcement |
-			self inUIDo: [ self analysisStateChangedOf: announcement gameId ] ]
+		do: [ :announcement | self inUIDo: [ self analysisStateChangedOf: announcement gameId ] ]
 		for: self.
 	settingsElement backgroundRunner: backgroundRunner.
 	settingsElement session: session.
 	settingsElement whenSetupRequestedDo: [ self showWizard ].
 	openings session: session.
 	self endgamesElement session: session runner: backgroundRunner.
+	self restoreGameFilters.
 	self updateFromSession.
 	home session: session.
 	helpElement session: session.

@@ -10,7 +10,7 @@ Class {
 
 { #category : 'defaults' }
 ChessCoachSettings class >> defaults [
-	"The last keys remember the choices of the Stats, Openings and Endgames pages"
+	"The last keys remember the choices of the Stats, Openings, Endgames and Games pages"
 
 	^ super defaults
 		  at: 'pieceSet' put: 'Meridian';
@@ -39,15 +39,17 @@ ChessCoachSettings class >> defaults [
 		  at: 'openingsRating' put: nil;
 		  at: 'endgameMaxPieces' put: 4;
 		  at: 'endgameUpsetFilter' put: 'all';
+		  at: 'gamesSpeed' put: nil;
+		  at: 'gamesReview' put: nil;
 		  addAll: MomentFinder defaultThresholds;
 		  yourself
 ]
 
 { #category : 'constants' }
 ChessCoachSettings class >> formatVersion [
-	"2 added the moment thresholds, 3 the evaluation unit, 4 replaced the win-% drops by the evaluation zones (centipawns; the old drop keys are ignored), 5 the coach's database and engine lines, 6 the remembered choices of the Stats and Openings pages, 7 the endgame size, 8 the endgame upset filter"
+	"2 added the moment thresholds, 3 the evaluation unit, 4 replaced the win-% drops by the evaluation zones (centipawns; the old drop keys are ignored), 5 the coach's database and engine lines, 6 the remembered choices of the Stats and Openings pages, 7 the endgame size, 8 the endgame upset filter, 9 the remembered Games filters"
 
-	^ 8
+	^ 9
 ]
 
 { #category : 'accessing' }

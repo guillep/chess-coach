@@ -218,6 +218,32 @@ ChessComImportTest >> testRefreshWalksBackUntilAKnownGame [
 ]
 
 { #category : 'tests' }
+ChessComImportTest >> testTheGamesFiltersAreRemembered [
+
+	| app scripter reopened |
+	session
+		loadMoreGames;
+		loadMoreGames.
+	app := ChessCoachAppElement new
+		       backgroundRunner: [ :work | work value ];
+		       session: session;
+		       yourself.
+	scripter := BlDevScripter new.
+	scripter element: app.
+	scripter space extent: 1200 @ 700.
+	app showPage: #Games.
+	scripter settle.
+	app filterBySpeed: 'blitz'.
+	scripter settle.
+	self assert: (session settings at: 'gamesSpeed') equals: 'blitz'.
+	reopened := ChessCoachAppElement new
+		            backgroundRunner: [ :work | work value ];
+		            session: session;
+		            yourself.
+	self assert: (reopened games collect: [ :each | each gameId ]) equals: #( 'chesscom-101' )
+]
+
+{ #category : 'tests' }
 ChessComImportTest >> testUsernameDecidesMyColorsAndIsRemembered [
 
 	session loadMoreGames.

@@ -134,6 +134,13 @@ ChessCoachAppElement >> dependencyLabel [
 	^ dependencyLabel
 ]
 
+{ #category : 'actions' }
+ChessCoachAppElement >> deselectGame [
+	"Leave no game selected; its view closes"
+
+	gameList selecter deselectAll
+]
+
 { #category : 'accessing' }
 ChessCoachAppElement >> endgamesElement [
 	"The Endgames page, built once and kept in my userData (no new slot while windows are open); it gets the session in session:. A game opens played through at the move where it entered the endgame."
@@ -167,6 +174,16 @@ ChessCoachAppElement >> filterBySpeed: aSpeedOrNil [
 
 	speedSelect selecter selectIndex:
 		(self speedChoices findFirst: [ :each | each value = aSpeedOrNil ])
+]
+
+{ #category : 'updating' }
+ChessCoachAppElement >> gameDeselected [
+	"No game is selected any more: close its view and show the hint"
+
+	selectedIndex := nil.
+	shownGameId := nil.
+	gameView := nil.
+	self showDefaultPane
 ]
 
 { #category : 'accessing' }
@@ -252,12 +269,14 @@ ChessCoachAppElement >> isReviewed: aGameIndexEntry [
 
 { #category : 'updating' }
 ChessCoachAppElement >> listSelectionChanged [
-	"The table selected another game, by a click or the arrow keys. Sorting moves the shown game: only its index changes then"
+	"The table selected another game, by a click or the arrow keys, or none: a second click or Escape. Emptying the list to reload it selects none too; the game stays shown then. Sorting moves the shown game: only its index changes then"
 
 	| index |
 	index := gameList selectionModel firstIndex.
-	(index isNil or: [ index = 0 or: [ index = selectedIndex ] ])
-		ifTrue: [ ^ self ].
+	(index isNil or: [ index = 0 ]) ifTrue: [
+			gameList dataAccessor isEmpty ifTrue: [ ^ self ].
+			^ self gameDeselected ].
+	index = selectedIndex ifTrue: [ ^ self ].
 	selectedIndex := index.
 	self selectedEntry gameId = shownGameId ifTrue: [ ^ self ].
 	self selectedGameChanged
@@ -310,7 +329,7 @@ ChessCoachAppElement >> newFilterSelect: someAssociations setting: aKey [
 
 { #category : 'initialization' }
 ChessCoachAppElement >> newGameTable [
-	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games. It takes the width the selected game's pane leaves."
+	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games. It takes the width the selected game's pane leaves. A second click on the selected game, or Escape, deselects it."
 
 	gameTable := MMTableElement new
 		             hMatchParent;
@@ -318,26 +337,11 @@ ChessCoachAppElement >> newGameTable [
 		             margin: (BlInsets right: 12);
 		             yourself.
 	gameTable columns: {
-			(MMTableElement
-				 column: 'White'
-				 width: 135
-				 value: [ :entry | entry players first ]).
-			(MMTableElement
-				 column: 'Black'
-				 width: 135
-				 value: [ :entry | entry players second ]).
-			(MMTableElement
-				 column: 'Result'
-				 width: 80
-				 value: [ :entry | entry result ]).
-			(MMTableElement
-				 column: 'Date'
-				 width: 100
-				 value: [ :entry | entry date ]).
-			((MMTableElement
-				  column: 'Time control'
-				  width: 125
-				  value: [ :entry | self speedNameOf: entry ])
+			(MMTableElement column: 'White' width: 135 value: [ :entry | entry players first ]).
+			(MMTableElement column: 'Black' width: 135 value: [ :entry | entry players second ]).
+			(MMTableElement column: 'Result' width: 80 value: [ :entry | entry result ]).
+			(MMTableElement column: 'Date' width: 100 value: [ :entry | entry date ]).
+			((MMTableElement column: 'Time control' width: 125 value: [ :entry | self speedNameOf: entry ])
 				 sorterBlock: [ :entry | self speedRankOf: entry ];
 				 yourself).
 			(ToTableColumn new
@@ -345,9 +349,7 @@ ChessCoachAppElement >> newGameTable [
 				 title: '';
 				 width: 40;
 				 dataIndex: [ :entry | entry ];
-				 sorterBlock: [ :entry |
-						 #( 'unreviewed' 'inProgress' 'reviewed' ) indexOf:
-								 (self reviewStateOf: entry) ];
+				 sorterBlock: [ :entry | #( 'unreviewed' 'inProgress' 'reviewed' ) indexOf: (self reviewStateOf: entry) ];
 				 cellBuilder: [ :cell :entry :holder |
 						 (self isReviewed: entry) ifTrue: [
 									 cell addChild: ((ChessCoachWidgets
@@ -361,10 +363,11 @@ ChessCoachAppElement >> newGameTable [
 												  yourself) ] ];
 				 yourself) }.
 	gameList := gameTable list.
-	gameList
-		addEventHandlerOn: ToListPrimarySelectionChangedEvent
-		do: [ :event | self listSelectionChanged ].
-	gameTable beSingleSelection.
+	gameList addEventHandlerOn: ToListPrimarySelectionChangedEvent do: [ :event | self listSelectionChanged ].
+	gameList addEventHandlerOn: BlKeyDownEvent do: [ :event | event key = KeyboardKey escape ifTrue: [ self deselectGame ] ].
+	gameTable
+		beSingleSelection;
+		beDeselectableByClick.
 	^ gameTable
 ]
 

@@ -120,6 +120,25 @@ ChessCoachAppElementTest >> testAHiddenPageFollowsTheTheme [
 ]
 
 { #category : 'tests' }
+ChessCoachAppElementTest >> testASecondClickOrEscapeDeselectsTheGame [
+
+	self click: app loginButton.
+	self click: app loadMoreButton.
+	scripter settle.
+	self click: app gameRows first.
+	self assert: app gameView isAttachedToSceneGraph.
+	self click: app gameRows first.
+	self assert: app selectedEntry isNil.
+	self assert: app gameView isNil.
+	self click: app gameRows first.
+	self assert: app gameView isAttachedToSceneGraph.
+	app gameRows first eventSimulator keyPress: KeyboardKey escape.
+	scripter settle.
+	self assert: app selectedEntry isNil.
+	self assert: app gameView isNil
+]
+
+{ #category : 'tests' }
 ChessCoachAppElementTest >> testAnalysisBoardOpensInAClosableTabAndPausesTheQueue [
 
 	| board |
@@ -317,7 +336,7 @@ ChessCoachAppElementTest >> testGamesFilterByReviewState [
 	scripter settle.
 	self assert: app games isEmpty.
 	app filterByReview: nil.
-	scripter pulse.
+	scripter settle.
 	self assert: app games size equals: games size
 ]
 
@@ -703,11 +722,11 @@ ChessCoachAppElementTest >> testSettingsPage [
 	scripter settle.
 	self assert: session chessComUsername equals: 'Bob'.
 	settings showSection: 'Analysis'.
-	scripter pulse.
+	scripter settle.
 	self click: (settings buttonLabeled: 'Test').
 	self assert: (settings texts includes: 'OK: Stockfish stub').
 	settings showSection: 'Analysis'.
-	scripter pulse.
+	scripter settle.
 	self click: (settings buttonLabeled: 'Load models').
 	self assert: (settings texts includes: '2 models installed').
 	self choose: (settings buttonLabeled: 'llama3.1:8b').

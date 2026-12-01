@@ -25,6 +25,15 @@ MMTableElement class >> column: aTitle width: aNumber value: aBlock [
 		  yourself
 ]
 
+{ #category : 'accessing' }
+MMTableElement >> beDeselectableByClick [
+	"A press on the selected row deselects it. Toplo deselects only when it also selects on press."
+
+	self list primarySelectionMode
+		selectOnPressed: true;
+		deselectOnPressed: true
+]
+
 { #category : 'selection' }
 MMTableElement >> beSingleSelection [
 	"One row at a time. Set on the list's primary selection mode, not only on its selecter: Toplo asks the mode whether a list is multiple, and for a multiple one it delays a click on a selected row into another process (to tell it from a double click), which then changes the list outside the UI process"

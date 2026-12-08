@@ -71,3 +71,11 @@ MMSpaceTestCase >> tearDown [
 			space := nil ].
 	super tearDown
 ]
+
+{ #category : 'helpers' }
+MMSpaceTestCase >> uiDo: aBlock in: aSpace [
+	"Run aBlock in aSpace's UI process, as its host's pulse loop runs it, and wait until aSpace settles. A test that changes the scene graph from its own process races the pulse loop, which lays out the same elements."
+
+	aSpace enqueueTask: (BlTaskAction new action: aBlock).
+	aSpace settle
+]

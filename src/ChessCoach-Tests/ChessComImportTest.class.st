@@ -112,17 +112,17 @@ ChessComImportTest >> testAppFiltersTheListBySpeed [
 		       session: session;
 		       yourself.
 	scripter := BlDevScripter new.
-	scripter element: app.
-	scripter space extent: 1200 @ 700.
-	app showPage: #Games.
-	scripter settle.
+	self
+		uiDo: [
+				scripter element: app.
+				scripter space extent: 1200 @ 700.
+				app showPage: #Games ]
+		in: scripter space.
 	ids := [ app games collect: [ :each | each gameId ] ].
 	self assert: ids value size equals: 3.
-	app filterBySpeed: 'blitz'.
-	scripter settle.
+	self uiDo: [ app filterBySpeed: 'blitz' ] in: scripter space.
 	self assert: ids value equals: #( 'chesscom-101' ).
-	app filterBySpeed: nil.
-	scripter settle.
+	self uiDo: [ app filterBySpeed: nil ] in: scripter space.
 	self assert: ids value size equals: 3
 ]
 
@@ -229,12 +229,13 @@ ChessComImportTest >> testTheGamesFiltersAreRemembered [
 		       session: session;
 		       yourself.
 	scripter := BlDevScripter new.
-	scripter element: app.
-	scripter space extent: 1200 @ 700.
-	app showPage: #Games.
-	scripter settle.
-	app filterBySpeed: 'blitz'.
-	scripter settle.
+	self
+		uiDo: [
+				scripter element: app.
+				scripter space extent: 1200 @ 700.
+				app showPage: #Games ]
+		in: scripter space.
+	self uiDo: [ app filterBySpeed: 'blitz' ] in: scripter space.
 	self assert: (session settings at: 'gamesSpeed') equals: 'blitz'.
 	reopened := ChessCoachAppElement new
 		            backgroundRunner: [ :work | work value ];

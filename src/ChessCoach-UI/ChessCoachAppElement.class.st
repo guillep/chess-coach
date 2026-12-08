@@ -136,9 +136,10 @@ ChessCoachAppElement >> dependencyLabel [
 
 { #category : 'actions' }
 ChessCoachAppElement >> deselectGame [
-	"Leave no game selected; its view closes"
+	"Leave no game selected and close its view"
 
-	gameList selecter deselectAll
+	gameList selecter deselectAll.
+	self gameDeselected
 ]
 
 { #category : 'accessing' }
@@ -269,14 +270,11 @@ ChessCoachAppElement >> isReviewed: aGameIndexEntry [
 
 { #category : 'updating' }
 ChessCoachAppElement >> listSelectionChanged [
-	"The table selected another game, by a click or the arrow keys, or none: a second click or Escape. Emptying the list to reload it selects none too; the game stays shown then. Sorting moves the shown game: only its index changes then"
+	"The table selected another game, by a click or the arrow keys. Toplo selects none on the way while it reloads or replaces the selection, so none is ignored here: Escape deselects through deselectGame. Sorting moves the shown game: only its index changes then"
 
 	| index |
 	index := gameList selectionModel firstIndex.
-	(index isNil or: [ index = 0 ]) ifTrue: [
-			gameList dataAccessor isEmpty ifTrue: [ ^ self ].
-			^ self gameDeselected ].
-	index = selectedIndex ifTrue: [ ^ self ].
+	(index isNil or: [ index = 0 or: [ index = selectedIndex ] ]) ifTrue: [ ^ self ].
 	selectedIndex := index.
 	self selectedEntry gameId = shownGameId ifTrue: [ ^ self ].
 	self selectedGameChanged
@@ -329,7 +327,7 @@ ChessCoachAppElement >> newFilterSelect: someAssociations setting: aKey [
 
 { #category : 'initialization' }
 ChessCoachAppElement >> newGameTable [
-	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games. It takes the width the selected game's pane leaves. A second click on the selected game, or Escape, deselects it."
+	"A table of the games: one column per field, sorted by clicking the arrow in its header, and a coach icon on reviewed games. It takes the width the selected game's pane leaves. Escape deselects the selected game."
 
 	gameTable := MMTableElement new
 		             hMatchParent;
@@ -365,9 +363,7 @@ ChessCoachAppElement >> newGameTable [
 	gameList := gameTable list.
 	gameList addEventHandlerOn: ToListPrimarySelectionChangedEvent do: [ :event | self listSelectionChanged ].
 	gameList addEventHandlerOn: BlKeyDownEvent do: [ :event | event key = KeyboardKey escape ifTrue: [ self deselectGame ] ].
-	gameTable
-		beSingleSelection;
-		beDeselectableByClick.
+	gameTable beSingleSelection.
 	^ gameTable
 ]
 
@@ -942,7 +938,6 @@ ChessCoachAppElement >> updateFromSession [
 		                 ifFalse: [ index ].
 	gameList dataAccessor removeAll.
 	gameList dataAccessor addAll: listed.
-	selectedIndex ifNotNil: [
-		gameList selecter selectOnlyIndex: selectedIndex ].
+	selectedIndex ifNotNil: [ gameList selecter selectOnlyIndex: selectedIndex ].
 	self updateAnalysisStatus
 ]

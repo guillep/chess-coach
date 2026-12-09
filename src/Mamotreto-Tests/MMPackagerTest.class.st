@@ -67,6 +67,17 @@ MMPackagerTest >> testPropertiesNameTheAppItsVersionAndTheLaunchCommand [
 ]
 
 { #category : 'tests' }
+MMPackagerTest >> testTheLauncherArgumentsRunTheLaunchCommand [
+	"The launcher runs the image with `mamotreto --embedded`; Pharo's command line only runs Clap commands declared with <commandline>"
+
+	| match |
+	self assert: (MMLaunchCommand class >> #commandSpecification hasPragmaNamed: #commandline).
+	match := MMLaunchCommand commandSpecification match: #( 'mamotreto' '--embedded' ).
+	self deny: match isMismatch.
+	self assert: (match includesMatchOf: #embedded)
+]
+
+{ #category : 'tests' }
 MMPackagerTest >> testWindowsMakesAZipWithAnIco [
 
 	| properties |

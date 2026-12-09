@@ -3,7 +3,7 @@ I start a packaged Mamotreto app: the launcher made by PharoApplicationGenerator
 "
 Class {
 	#name : 'MMLaunchCommand',
-	#superclass : 'CommandLineHandler',
+	#superclass : 'ClapApplication',
 	#classInstVars : [
 		'app'
 	],
@@ -31,21 +31,25 @@ MMLaunchCommand class >> commandName [
 ]
 
 { #category : 'accessing' }
-MMLaunchCommand class >> description [
+MMLaunchCommand class >> commandSpecification [
+	"Pharo's command line runs only Clap commands declared with this pragma"
 
-	^ 'Open the packaged Mamotreto app'
+	<commandline>
+	^ (ClapCommandSpec id: self commandName asSymbol)
+		  description: 'Open the packaged Mamotreto app';
+		  commandClass: self;
+		  addFlag: #embedded description: 'Run as the app of a PharoApplicationGenerator launcher';
+		  yourself
 ]
 
-{ #category : 'activation' }
-MMLaunchCommand >> activate [
-	"Open the app on the SDL driver of the headless VM; closing its window quits without saving, the bundle is read-only"
+{ #category : 'execution' }
+MMLaunchCommand >> execute [
+	"Open the app on the SDL driver of the headless VM; closing its window quits without saving, the bundle is read-only. The image keeps running after this command returns."
 
 	| window |
-	self class app ifNil: [
-		^ self exitFailure: 'No app was set when the image was built' ].
+	self class app ifNil: [ ^ self exitFailure: 'No app was set when the image was built' ].
 	OSWindowDriver current startUp: true.
 	window := self class app new open.
-	window space
-		addEventHandlerOn: BlSpaceClosedEvent
-		do: [ :event | Smalltalk snapshot: false andQuit: true ]
+	window space addEventHandlerOn: BlSpaceClosedEvent do: [ :event | Smalltalk snapshot: false andQuit: true ].
+	self context doNotObeyExits
 ]

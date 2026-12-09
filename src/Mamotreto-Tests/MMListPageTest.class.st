@@ -60,7 +60,7 @@ MMListPageTest >> testTheTabsFollowTheSelectionAndAConfirmationTakesTheirPlace [
 	self deny: (self shownTexts includes: 'More on PR 5').
 	self assert: (page childWithId: #act) isAttachedToSceneGraph.
 	page refreshPane.
-	scripter pulse.
+	scripter settle.
 	self deny: (self shownTexts includes: 'Really?').
 	self assert: (self shownTexts includes: 'More on PR 5')
 ]

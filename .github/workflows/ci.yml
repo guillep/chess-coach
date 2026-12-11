@@ -62,6 +62,8 @@ jobs:
         run: |
           rm -rf packaging/smoke && mkdir packaging/smoke
           unzip -q packaging/Chessmate-Windows.zip -d packaging/smoke
+          # Cygwin's unzip drops the execute bit, so bash could not start the .exe or load its DLLs
+          chmod -R +x packaging/smoke
           packaging/smoke-launch.sh "$(find packaging/smoke -name 'Chessmate.exe' | head -1)"
 
       - uses: actions/upload-artifact@v4

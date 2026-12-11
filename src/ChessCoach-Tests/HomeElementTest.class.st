@@ -103,7 +103,7 @@ HomeElementTest >> testDraggingABarMovesTheCard [
 	self click: 'Customize'.
 	widget := self widgets last.
 	bar := home cards last childWithId: #bar.
-	BlSpace simulateDragOn: bar by: 0 @ -300.
+	bar eventSimulator dragBy: 0 @ -300.
 	self pulse.
 	self assert: widget cell top < 7
 ]
@@ -115,7 +115,7 @@ HomeElementTest >> testDraggingTheCornerResizesTheCard [
 	self click: 'Customize'.
 	widget := self widgets last.
 	corner := home cards last childWithId: #corner.
-	BlSpace simulateDragOn: corner by: -300 @ -120.
+	corner eventSimulator dragBy: -300 @ -120.
 	self pulse.
 	self assert: widget cell width < 6.
 	self assert: widget cell height < 9
@@ -350,17 +350,12 @@ HomeElementTest >> testResizingADroppedCardNeverOverlaps [
 
 	| cells |
 	self click: 'Customize'.
-	BlSpace
-		simulateDragOn: (home cards last childWithId: #corner)
-		by: -300 @ 40.
+	(home cards last childWithId: #corner) eventSimulator dragBy: -300 @ 40.
 	self pulse.
-	BlSpace
-		simulateDragOn: (home cards second childWithId: #corner)
-		by: 0 @ 120.
+	(home cards second childWithId: #corner) eventSimulator dragBy: 0 @ 120.
 	self pulse.
 	cells := self widgets collect: [ :each | each cell ].
-	cells do: [ :a |
-		cells do: [ :b | a == b ifFalse: [ self deny: (a intersects: b) ] ] ]
+	cells do: [ :a | cells do: [ :b | a == b ifFalse: [ self deny: (a intersects: b) ] ] ]
 ]
 
 { #category : 'tests' }

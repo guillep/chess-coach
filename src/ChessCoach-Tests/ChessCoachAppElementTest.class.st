@@ -15,26 +15,22 @@ Class {
 ChessCoachAppElementTest >> choose: aButton [
 	"Click a toggle whose text changes once chosen, so it can't be looked up again"
 
-	BlSpace simulateClickOn: aButton.
+	aButton eventSimulator click.
 	scripter settle
 ]
 
 { #category : 'support' }
 ChessCoachAppElementTest >> choose: aString in: aSelect [
-	"Press on the dropdown, which opens it, release, and click the option showing aString"
+	"Click the dropdown, which opens its list, and click the option showing aString. A long press closes the list on release, so the press and release go together"
 
 	| option |
-	BlSpace simulateMouseDownOn: aSelect.
-	3 timesRepeat: [
-			scripter settle.
-			(Delay forMilliseconds: 50) wait ].
-	BlSpace simulateMouseUpOn: aSelect.
+	aSelect eventSimulator click.
 	scripter settle.
 	option := nil.
 	aSelect popupListElement allChildrenBreadthFirstDo: [ :each |
 		(each isKindOf: ToLabel) ifTrue: [ each text asString = aString ifTrue: [ option := each ] ] ].
 	self assert: option notNil description: 'option listed'.
-	BlSpace simulateClickOn: option.
+	option eventSimulator click.
 	scripter settle
 ]
 
@@ -757,7 +753,7 @@ ChessCoachAppElementTest >> testShowInTheHomeNotificationOpensGames [
 	self uiDo: [ app home update ].
 	app home allChildrenBreadthFirstDo: [ :each |
 		(each isKindOf: ToButton) ifTrue: [ (each label notNil and: [ each label text asString = 'Show' ]) ifTrue: [ show := each ] ] ].
-	BlSpace simulateClickOn: show.
+	show eventSimulator click.
 	scripter settle.
 	self assert: app navigation selecter selectedIndexes asArray equals: #( 3 )
 ]
@@ -849,7 +845,7 @@ ChessCoachAppElementTest >> testTheBellShowsUnreadNotifications [
 	scripter settle.
 	self assert: app bellBadge isVisible description: 'dot after posting'.
 	self assert: app bell bounds inSpace right > (app space extent x - 60) description: 'bell at the right'.
-	BlSpace simulateMouseDownOn: app bell.
+	app bell eventSimulator mouseDown.
 	scripter settle.
 	self assert: app notificationsWindow currentWindow notNil description: 'popup open'.
 	self assert: session notifications unreadCount equals: 0.

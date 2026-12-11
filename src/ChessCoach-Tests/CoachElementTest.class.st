@@ -192,9 +192,11 @@ CoachElementTest >> testCopyFENAndPGN [
 			 yourself).
 	space settle.
 	[
-		BlSpace simulateClickOn: buttons first.
+		buttons first eventSimulator click.
+		space settle.
 		self assert: Clipboard clipboardText asString equals: coach board chessPosition fen.
-		BlSpace simulateClickOn: buttons second.
+		buttons second eventSimulator click.
+		space settle.
 		self assert: (Clipboard clipboardText asString includesSubstring: '4. Ng5') ] ensure: [ Clipboard clipboardText: saved ]
 ]
 

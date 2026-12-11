@@ -65,7 +65,9 @@ MistakesDashboardElementTest >> testEmptyState [
 	started := false.
 	dashboard whenStartRequestedDo: [ started := true ].
 	self assert: (dashboard texts includes: 'Nothing to talk about yet').
-	BlSpace simulateClickOn: dashboard content children last.
+	self uiDo: [ space root addChild: dashboard ] in: space.
+	dashboard content children last eventSimulator click.
+	space settle.
 	self assert: started
 ]
 
@@ -85,6 +87,7 @@ MistakesDashboardElementTest >> testShowsFrequenciesPhasesTrendAndDetail [
 	space extent: 1200 @ 1600.
 	space root addChild: dashboard.
 	4 timesRepeat: [ space settle ].
-	BlSpace simulateClickOn: dashboard detail children last.
+	dashboard detail children last eventSimulator click.
+	space settle.
 	self assert: selected gameId equals: 'g1'
 ]

@@ -58,16 +58,12 @@ EndgamesPage >> count [
 ]
 
 { #category : 'building' }
-EndgamesPage >> dropdown: someAssociations key: aSettingKey width: aWidth then: aBlock [
+EndgamesPage >> dropdown: someAssociations key: aSettingKey then: aBlock [
 	"A filter remembered in the settings"
 
-	^ (MMWidgets
-		   dropdown: someAssociations
-		   selecting: (session settings at: aSettingKey)
-		   do: [ :value |
+	^ (MMWidgets dropdown: someAssociations selecting: (session settings at: aSettingKey) do: [ :value |
 				   session settings at: aSettingKey put: value.
 				   aBlock value ])
-		  width: aWidth;
 		  margin: (BlInsets right: 8);
 		  yourself
 ]
@@ -306,7 +302,6 @@ EndgamesPage >> session: aSession runner: aBlock [
 										   ifTrue: [ ' piece' ]
 										   ifFalse: [ ' pieces' ]) -> each ])
 				 key: 'endgameMaxPieces'
-				 width: 220
 				 then: [ self count ]);
 		addChild: (self
 				 dropdown: {
@@ -314,28 +309,21 @@ EndgamesPage >> session: aSession runner: aBlock [
 						 ('With upsets' -> 'with').
 						 ('Without upsets' -> 'without') }
 				 key: 'endgameUpsetFilter'
-				 width: 170
 				 then: [ self showRows ]);
 		addChild: status.
 	table := self newTable.
 	listPage list: table.
 	openButton := listPage addAction: ((ToButton new
 			                labelText: 'Play through';
-			                icon:
-				                ((ToMaterialDesignIconProvider iconNamed:
-						                  'outlined_slideshow')
+			                icon: ((ToMaterialDesignIconProvider iconNamed: 'outlined_slideshow')
 					                 extent: 18 @ 18;
 					                 yourself);
 			                clickAction: [ self openSelectedGame ];
 			                yourself)
 			               enabled: false;
 			               yourself).
-	listPage
-		addTab: 'Overview'
-		building: [ :holder | self fillOverview: holder ].
-	listPage
-		addTab: 'Games'
-		building: [ :holder | self fillGames: holder ].
+	listPage addTab: 'Overview' building: [ :holder | self fillOverview: holder ].
+	listPage addTab: 'Games' building: [ :holder | self fillGames: holder ].
 	self removeChildren.
 	self addChild: (ChessCoachWidgets
 			 page: 'Endgames'
@@ -344,8 +332,7 @@ EndgamesPage >> session: aSession runner: aBlock [
 			 body: listPage).
 	self
 		addEventHandlerOn: BlElementAddedToSceneGraphEvent
-		do: [ :event |
-			(stats isNil and: [ counting ~~ true ]) ifTrue: [ self count ] ].
+		do: [ :event | (stats isNil and: [ counting ~~ true ]) ifTrue: [ self count ] ].
 	self isAttachedToSceneGraph ifTrue: [ self count ]
 ]
 

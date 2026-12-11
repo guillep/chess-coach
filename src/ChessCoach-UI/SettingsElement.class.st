@@ -279,14 +279,10 @@ SettingsElement >> evaluationUnitRow [
 
 	^ self row: {
 			  (ToLabel text: 'Evaluations in').
-			  ((MMWidgets
-				    dropdown:
-					    (EvaluationFormat units collect: [ :each |
-							     each value -> each key ])
-				    selecting: (session settings at: 'evaluationUnit')
-				    do: [ :unit | session settings at: 'evaluationUnit' put: unit ])
-				   width: 200;
-				   yourself) }
+			  (MMWidgets
+				   dropdown: (EvaluationFormat units collect: [ :each | each value -> each key ])
+				   selecting: (session settings at: 'evaluationUnit')
+				   do: [ :unit | session settings at: 'evaluationUnit' put: unit ]) }
 ]
 
 { #category : 'actions' }

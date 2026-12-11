@@ -315,9 +315,7 @@ ChessCoachAppElement >> newFilterSelect: someAssociations setting: aKey [
 	"A dropdown of label -> value that remembers its choice in the settings under aKey and reloads the table"
 
 	| select |
-	select := (MMWidgets dropdown: someAssociations)
-		          width: 190;
-		          yourself.
+	select := MMWidgets dropdown: someAssociations.
 	select addEventHandlerOn: ToSelectChangedEvent do: [ :event |
 			session ifNotNil: [
 					session settings at: aKey put: select selectedDataItem value.

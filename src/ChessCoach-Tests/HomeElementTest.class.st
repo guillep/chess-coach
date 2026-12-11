@@ -54,6 +54,17 @@ HomeElementTest >> setUp [
 ]
 
 { #category : 'tests' }
+HomeElementTest >> testASkippedMomentDoesNotKeepAReviewOpen [
+
+	| moment |
+	moment := '{"ply":10,"color":"black","kinds":["inaccuracy","dismissed"],"pending":[],"answers":[],"candidates":{},"labels":[]}'.
+	self assert: (CoachMomentReview fromDictionary: (STONJSON fromString: moment)) isDismissed.
+	root / 'games' / 'g25.review-1.json' writeStreamDo: [ :stream |
+		stream nextPutAll: '{"marking":false,"moments":[' , moment , ']}' ].
+	self assert: (session reviewStates at: 'g25') equals: 'reviewed'
+]
+
+{ #category : 'tests' }
 HomeElementTest >> testCancelDiscardsChanges [
 
 	self click: 'Customize'.

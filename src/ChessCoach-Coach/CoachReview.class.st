@@ -517,11 +517,7 @@ CoachReview >> moments [
 CoachReview >> nextMomentAfter: aPly [
 	"The first moment after aPly not reviewed or dismissed yet, or nil when none is left"
 
-	^ reviews
-		  detect: [ :each |
-				  each ply > aPly and: [
-					  each isReviewed not and: [ each isDismissed not ] ] ]
-		  ifNone: [ nil ]
+	^ reviews detect: [ :each | each ply > aPly and: [ each isFinished not ] ] ifNone: [ nil ]
 ]
 
 { #category : 'private - timing' }

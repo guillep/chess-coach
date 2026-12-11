@@ -114,10 +114,10 @@ MoveComparisonTable >> databaseSource [
 
 { #category : 'building' }
 MoveComparisonTable >> dropdownRow [
-	"The database and the number of engine lines, remembered in the settings"
+	"The database and the number of engine lines, remembered in the settings. In a narrow pane the lines dropdown goes under the database one, with its label"
 
 	^ ToElement new
-		  layout: (BlLinearLayout horizontal alignCenterLeft cellSpacing: 8);
+		  layout: BlFlowLayout horizontal;
 		  hMatchParent;
 		  vFitContent;
 		  addChildren: {
@@ -130,17 +130,24 @@ MoveComparisonTable >> dropdownRow [
 							    session settings at: 'coachDatabase' put: value.
 							    self rebuild.
 							    self fetchDatabase ])
-					   width: 170;
+					   margin: (BlInsets
+							    top: 4
+							    right: 16
+							    bottom: 4
+							    left: 0);
 					   yourself).
-				  (ToLabel text: 'Lines').
-				  ((MMWidgets
-					    dropdown:
-						    (#( 1 2 3 5 ) collect: [ :each | each printString -> each ])
-					    selecting: self lineCount
-					    do: [ :value |
-							    session settings at: 'coachEngineLines' put: value.
-							    self rebuild ])
-					   width: 60;
+				  (ToElement new
+					   layout: (BlLinearLayout horizontal alignCenterLeft cellSpacing: 8);
+					   fitContent;
+					   margin: (BlInsets top: 4 bottom: 4);
+					   addChildren: {
+							   (ToLabel text: 'Lines').
+							   (MMWidgets
+								    dropdown: (#( 1 2 3 5 ) collect: [ :each | each printString -> each ])
+								    selecting: self lineCount
+								    do: [ :value |
+										    session settings at: 'coachEngineLines' put: value.
+										    self rebuild ]) };
 					   yourself) };
 		  yourself
 ]

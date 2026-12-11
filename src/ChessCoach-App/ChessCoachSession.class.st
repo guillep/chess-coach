@@ -577,13 +577,12 @@ ChessCoachSession >> isLoggedIn [
 
 { #category : 'home' }
 ChessCoachSession >> isUnfinishedReview: aString [
-	"While marking, or with moments left. Older files have no marking field."
+	"While marking, or with moments neither reviewed nor skipped. Older files have no marking field."
 
 	| dictionary |
 	dictionary := STONJSON fromString: aString.
 	(dictionary at: 'marking' ifAbsent: [ false ]) ifTrue: [ ^ true ].
-	^ (dictionary at: 'moments' ifAbsent: [ #(  ) ]) anySatisfy: [ :each |
-		  (CoachMomentReview fromDictionary: each) isReviewed not ]
+	^ (dictionary at: 'moments' ifAbsent: [ #(  ) ]) anySatisfy: [ :each | (CoachMomentReview fromDictionary: each) isFinished not ]
 ]
 
 { #category : 'opening trees' }

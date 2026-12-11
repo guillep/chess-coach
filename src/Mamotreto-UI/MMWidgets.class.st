@@ -99,16 +99,14 @@ MMWidgets class >> dangerButton: aString icon: anIconName do: aBlock [
 
 { #category : 'building' }
 MMWidgets class >> dropdown: someAssociations [
-	"A dropdown of label -> value associations with the first one selected. Its list stops at the bottom of the window and scrolls."
+	"A dropdown of label -> value associations with the first one selected. It is as wide as its widest label, so no label is cut and the width does not change with the selection. Its list stops at the bottom of the window and scrolls."
 
 	| select |
 	select := ToSingleSelectElement new.
-	select manager maxHeightPolicy:
-		ToSelectPopupMatchParentMaxHeightPolicy new.
-	select popupListElement nodeBuilder: [ :node :assoc :holder |
-		node addChild: (ToLabel text: assoc key) ].
-	select dataViewBuilder: [ :view :assoc |
-		view addChild: (ToLabel text: assoc key) ].
+	select hFitContent.
+	select manager maxHeightPolicy: ToSelectPopupMatchParentMaxHeightPolicy new.
+	select popupListElement nodeBuilder: [ :node :assoc :holder | node addChild: (ToLabel text: assoc key) ].
+	select dataViewBuilder: [ :view :assoc | view addChild: (self labelsOf: someAssociations showing: assoc) ].
 	select popupDataAccessor addAll: someAssociations.
 	select selecter selectIndex: 1.
 	^ select
@@ -252,6 +250,21 @@ MMWidgets class >> iconColor: aColor [
 	"The tint of the icons outside buttons, which Toplo's skins don't reach"
 
 	IconColor := aColor
+]
+
+{ #category : 'private' }
+MMWidgets class >> labelsOf: someAssociations showing: anAssociation [
+	"Every label stacked in a frame, only anAssociation's visible. Hidden labels still take their space, so the frame is as wide as the widest one"
+
+	^ BlElement new
+		  layout: BlFrameLayout new;
+		  fitContent;
+		  addChildren: (someAssociations collect: [ :each |
+						   | label |
+						   label := ToLabel text: each key.
+						   each = anAssociation ifFalse: [ label visibility: BlVisibility hidden ].
+						   label ]);
+		  yourself
 ]
 
 { #category : 'building' }

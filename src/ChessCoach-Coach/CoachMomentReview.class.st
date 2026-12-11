@@ -187,6 +187,13 @@ CoachMomentReview >> isDismissed [
 ]
 
 { #category : 'testing' }
+CoachMomentReview >> isFinished [
+	"Nothing is left to do on this moment: I reviewed it or skipped it"
+
+	^ self isReviewed or: [ self isDismissed ]
+]
+
+{ #category : 'testing' }
 CoachMomentReview >> isMarked [
 
 	^ kinds includes: #marked

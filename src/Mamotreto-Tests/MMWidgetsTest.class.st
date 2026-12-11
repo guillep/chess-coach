@@ -12,9 +12,8 @@ Class {
 MMWidgetsTest >> testDropdownWithAPlaceholderIsOneSelect [
 
 	| select |
-	select := MMWidgets dropdown: { 'One' -> 1 } placeholder: 'Add one' do: [ :value | ].
-	space root addChild: select.
-	space settle.
+	select := MMWidgets dropdown: { ('One' -> 1) } placeholder: 'Add one' do: [ :value |  ].
+	self uiDo: [ space root addChild: select ] in: space.
 	self assert: (space root allChildrenBreadthFirstSelect: [ :each | each isKindOf: ToSingleSelectElement ]) size equals: 1
 ]
 
@@ -24,13 +23,13 @@ MMWidgetsTest >> testDropdownWithAPlaceholderPassesEachPick [
 	| picked select |
 	picked := OrderedCollection new.
 	select := MMWidgets
-		          dropdown: { 'One' -> 1. 'Two' -> 2 }
+		          dropdown: {
+				          ('One' -> 1).
+				          ('Two' -> 2) }
 		          placeholder: 'Add one'
 		          do: [ :value | picked add: value ].
-	space root addChild: select.
-	space settle.
+	self uiDo: [ space root addChild: select ] in: space.
 	self assert: select selectedDataItem isNil.
-	select selecter selectIndex: 2.
-	space settle.
+	self uiDo: [ select selecter selectIndex: 2 ] in: space.
 	self assert: picked asArray equals: #( 2 )
 ]

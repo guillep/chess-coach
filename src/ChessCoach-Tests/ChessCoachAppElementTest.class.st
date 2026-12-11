@@ -95,14 +95,13 @@ ChessCoachAppElementTest >> testAHiddenPageFollowsTheTheme [
 	"A page hidden while the theme changes has the new theme when shown"
 
 	| settings button lightBackground |
-	scripter space extent: 1200 @ 1200.
+	self uiDo: [ scripter space extent: 1200 @ 1200 ].
 	self uiDo: [ app showPage: #Games ].
 	button := (app gamesPage allChildrenBreadthFirstSelect: [ :each | each isKindOf: ToButton ]) first.
 	lightBackground := button background paint color.
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
-	settings showSection: 'Appearance'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Appearance' ].
 	self click: (settings buttonLabeled: 'Dark').
 	scripter settle.
 	self uiDo: [ app showPage: #Games ].
@@ -128,11 +127,10 @@ ChessCoachAppElementTest >> testAnalysisBoardOpensInAClosableTabAndPausesTheQueu
 ChessCoachAppElementTest >> testAppTheme [
 
 	| settings |
-	scripter space extent: 1200 @ 1200.
+	self uiDo: [ scripter space extent: 1200 @ 1200 ].
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
-	settings showSection: 'Appearance'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Appearance' ].
 	self deny: (app space root localTheme isKindOf: ToRawDarkTheme).
 	self click: (settings buttonLabeled: 'Dark').
 	scripter settle.
@@ -150,8 +148,9 @@ ChessCoachAppElementTest >> testArrowKeysMoveTheGameSelection [
 
 	self click: app loginButton.
 	self click: app loadMoreButton.
-	self uiDo: [ app selectGameAt: 1 ].
-	app gameList requestFocus.
+	self uiDo: [
+			app selectGameAt: 1.
+			app gameList requestFocus ].
 	scripter keyClick: KeyboardKey down.
 	scripter syncContinue.
 	self assert: app selectedEntry equals: app games second.
@@ -164,8 +163,7 @@ ChessCoachAppElementTest >> testArrowKeysMoveTheGameSelection [
 ChessCoachAppElementTest >> testBackgroundFailuresNeverEscapeTheirProcess [
 	"In the packaged app an unhandled error in a background process quits the app: every block the pages run in the background is guarded, logged and shown"
 
-	self shouldnt: [ app backgroundRunner value: [ 1 / 0 ] ] raise: Error.
-	scripter settle.
+	self shouldnt: [ self uiDo: [ app backgroundRunner value: [ 1 / 0 ] ] ] raise: Error.
 	self assert: (session errorLog contents includesSubstring: 'ZeroDivide')
 ]
 
@@ -176,10 +174,8 @@ ChessCoachAppElementTest >> testBoardSettingsReachTheOpenOpeningTree [
 	self click: app loginButton.
 	self click: app loadMoreButton.
 	session explorer: LichessExplorerClientStub new.
-	element := app openOpeningTree: app openings newTree.
-	scripter settle.
-	session settings at: 'boardTheme' put: 'Blue'.
-	scripter settle.
+	self uiDo: [ element := app openOpeningTree: app openings newTree ].
+	self uiDo: [ session settings at: 'boardTheme' put: 'Blue' ].
 	self assert: element board theme equals: 'Blue'
 ]
 
@@ -187,12 +183,12 @@ ChessCoachAppElementTest >> testBoardSettingsReachTheOpenOpeningTree [
 ChessCoachAppElementTest >> testClickingTheDropdownsFiltersTheGames [
 
 	| games |
-	session login.
-	session loadMoreGames.
-	self uiDo: [ app showPage: #Games ].
+	self uiDo: [
+			session login.
+			session loadMoreGames.
+			app showPage: #Games ].
 	games := app games.
-	session saveReview: (session newReviewFor: games first).
-	scripter settle.
+	self uiDo: [ session saveReview: (session newReviewFor: games first) ].
 	self choose: 'In progress' in: app reviewSelect.
 	self assert: app games size equals: 1.
 	(Delay forMilliseconds: 600) wait.
@@ -284,12 +280,11 @@ ChessCoachAppElementTest >> testEveryPageTitleIsAtTheSamePlace [
 ChessCoachAppElementTest >> testGamesFilterByReviewState [
 
 	| games |
-	session login.
-	session loadMoreGames.
-	scripter settle.
+	self uiDo: [
+			session login.
+			session loadMoreGames ].
 	games := app games.
-	session saveReview: (session newReviewFor: games first).
-	scripter settle.
+	self uiDo: [ session saveReview: (session newReviewFor: games first) ].
 	self assert: (app isReviewed: games first).
 	self assert: (app reviewStateOf: games first) equals: 'inProgress'.
 	self deny: (app isReviewed: games second).
@@ -333,12 +328,14 @@ ChessCoachAppElementTest >> testHelpIconOpensItsTooltipOnClick [
 	| icon helpScripter |
 	icon := ChessCoachWidgets help: 'Some help'.
 	helpScripter := BlDevScripter new.
-	helpScripter element: (ToElement new
-			 fitContent;
-			 padding: (BlInsets all: 30);
-			 addChild: icon;
-			 yourself).
-	helpScripter settle.
+	self
+		uiDo: [
+				helpScripter element: (ToElement new
+						 fitContent;
+						 padding: (BlInsets all: 30);
+						 addChild: icon;
+						 yourself) ]
+		in: helpScripter space.
 	helpScripter click onChildFromBlock: [ :root | icon ].
 	helpScripter syncContinue.
 	helpScripter settle.
@@ -350,14 +347,13 @@ ChessCoachAppElementTest >> testHelpIconOpensItsTooltipOnClick [
 ChessCoachAppElementTest >> testHelpShowsTheCurrentThresholds [
 
 	| help |
-	session settings at: 'zoneDecisiveCentipawns' put: 420.
-	app helpElement session: session.
+	self uiDo: [
+			session settings at: 'zoneDecisiveCentipawns' put: 420.
+			app helpElement session: session ].
 	help := app helpElement.
 	self assert: (help heuristicsText first includesSubstring: '4.2').
-	self assert: (help mistakeTypesText anySatisfy: [ :each |
-			 each beginsWith: 'Perception' ]).
-	self assert:
-		help mistakeTypesText size > MistakeTaxonomy default tags size
+	self assert: (help mistakeTypesText anySatisfy: [ :each | each beginsWith: 'Perception' ]).
+	self assert: help mistakeTypesText size > MistakeTaxonomy default tags size
 ]
 
 { #category : 'tests' }
@@ -386,9 +382,9 @@ ChessCoachAppElementTest >> testLichessUsernameInSettings [
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
 	self deny: app loadMoreButton isEnabled.
-	settings lichessField text: 'alice'.
-	settings validateLichess.
-	scripter settle.
+	self uiDo: [
+			settings lichessField text: 'alice'.
+			settings validateLichess ].
 	self assert: session username equals: 'alice'.
 	self deny: session isLoggedIn.
 	self assert: (settings texts includes: 'OK: alice').
@@ -506,13 +502,11 @@ ChessCoachAppElementTest >> testOllamaTestFailureIsShownNotFatal [
 
 	| settings |
 	session classifier: (AnswerClassifier client: (OllamaClientStub new replyContent: 'not json') taxonomy: MistakeTaxonomy default).
-	scripter space extent: 1200 @ 1800.
+	self uiDo: [ scripter space extent: 1200 @ 1800 ].
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
-	settings showSection: 'Analysis'.
-	scripter settle.
-	self shouldnt: [ settings testModel ] raise: Error.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Analysis' ].
+	self shouldnt: [ self uiDo: [ settings testModel ] ] raise: Error.
 	self assert: (settings texts anySatisfy: [ :each | each beginsWith: 'Error: ' ])
 ]
 
@@ -523,8 +517,8 @@ ChessCoachAppElementTest >> testOnlyReviewedGamesAreQueuedForAnalysis [
 	self click: app loginButton.
 	self click: app loadMoreButton.
 	queue := AnalysisQueue session: session analyser: (GameAnalyser engine: StockfishEngineStub new).
-	session analysisQueue: queue.
 	self uiDo: [
+			session analysisQueue: queue.
 			app startBackgroundAnalysis.
 			app updateFromSession ].
 	self assert: queue pendingGameIds isEmpty.
@@ -559,8 +553,7 @@ ChessCoachAppElementTest >> testOpeningsDropdownListsItsOptions [
 	select := OpeningsElement new newSelect: {
 			          ('One' -> 1).
 			          ('Two' -> 2) }.
-	scripter space root addChild: select popupListElement.
-	scripter settle.
+	self uiDo: [ scripter space root addChild: select popupListElement ].
 	self assert: select popupListElement isAttachedToSceneGraph.
 	self assert: select selectedDataItem value equals: 1
 ]
@@ -572,14 +565,13 @@ ChessCoachAppElementTest >> testRowsShowTheAnalysisState [
 	self click: app loginButton.
 	self click: app loadMoreButton.
 	queue := AnalysisQueue session: session analyser: (GameAnalyser engine: StockfishEngineStub new).
-	session analysisQueue: queue.
-	queue enqueueUnanalysed.
-	scripter settle.
+	self uiDo: [
+			session analysisQueue: queue.
+			queue enqueueUnanalysed ].
 	first := app games first.
 	self assert: (app analysisIconNameFor: first) equals: 'outlined_hourglassempty'.
 	self assert: (app analysisLabel text asString includesSubstring: '20 games left').
-	queue runNext.
-	scripter settle.
+	self uiDo: [ queue runNext ].
 	self assert: (app analysisIconNameFor: first) equals: 'outlined_checkcircle'.
 	self assert: (app analysisLabel text asString includesSubstring: '19 games left')
 ]
@@ -637,49 +629,43 @@ ChessCoachAppElementTest >> testSettingsPage [
 	session classifier: (AnswerClassifier
 			 client: (OllamaClientStub new replyContent: '{"tags":[{"tag":"missed-opponent-threat","confidence":0.9}]}')
 			 taxonomy: MistakeTaxonomy default).
-	scripter space extent: 1200 @ 1800.
+	self uiDo: [ scripter space extent: 1200 @ 1800 ].
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
 	self assert: settings isAttachedToSceneGraph.
-	settings showSection: 'Analysis'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Analysis' ].
 	self assert: (settings texts includes: 'Depth: 18').
-	settings showSection: 'Accounts'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Accounts' ].
 	self click: (settings buttonLabeled: '+').
 	self assert: session settings gamesPerLoad equals: 30.
 	self assert: (settings texts includes: 'Games per Load more: 30').
-	settings showSection: 'Appearance'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Appearance' ].
 	self click: (settings buttonLabeled: 'Livius').
 	self assert: session settings pieceSet equals: 'Livius'.
 	self assert: (settings previewBoard pieceSet isKindOf: LiviusPieceSet).
 	self click: (settings buttonLabeled: 'Blue').
 	self assert: session settings boardTheme equals: 'Blue'.
 	self assert: settings previewBoard theme equals: 'Blue'.
-	settings showSection: 'Accounts'.
-	scripter settle.
-	settings chessComField text: 'nobody'.
+	self uiDo: [
+			settings showSection: 'Accounts'.
+			settings chessComField text: 'nobody' ].
 	self click: (settings buttonLabeled: 'Validate').
 	self assert: (settings texts includes: 'Not found: no such Chess.com player').
 	self assert: session chessComUsername isNil.
-	settings chessComField text: 'Bob'.
-	settings validateChessCom.
-	scripter settle.
+	self uiDo: [
+			settings chessComField text: 'Bob'.
+			settings validateChessCom ].
 	self assert: session chessComUsername equals: 'Bob'.
-	settings showSection: 'Analysis'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Analysis' ].
 	self click: (settings buttonLabeled: 'Test').
 	self assert: (settings texts includes: 'OK: Stockfish stub').
-	settings showSection: 'Analysis'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Analysis' ].
 	self click: (settings buttonLabeled: 'Load models').
 	self assert: (settings texts includes: '2 models installed').
 	self choose: (settings buttonLabeled: 'llama3.1:8b').
 	self assert: session settings ollamaModel equals: 'llama3.1:8b'.
 	self assert: (settings texts includes: 'Validated only with qwen2.5:7b-instruct').
-	settings showSection: 'Analysis'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'Analysis' ].
 	self click: (settings buttonLabeled: '✓ Long thinks').
 	self deny: (session settings at: 'findLongThinks')
 ]
@@ -706,8 +692,7 @@ ChessCoachAppElementTest >> testSettingsTabsShowOneSection [
 	| settings shown |
 	self uiDo: [ app showPage: #Settings ].
 	settings := app settingsElement.
-	settings showSection: 'About'.
-	scripter settle.
+	self uiDo: [ settings showSection: 'About' ].
 	shown := settings shownSections.
 	self assert: shown size equals: 1.
 	self assert: settings indexButtons size equals: 4
@@ -717,7 +702,7 @@ ChessCoachAppElementTest >> testSettingsTabsShowOneSection [
 ChessCoachAppElementTest >> testSetupWizard [
 
 	| wizard |
-	session settings at: 'setupDone' put: false.
+	self uiDo: [ session settings at: 'setupDone' put: false ].
 	self assert: session isFirstRun.
 	self uiDo: [ wizard := app showWizard ].
 	self deny: app navigation isAttachedToSceneGraph.
@@ -744,11 +729,12 @@ ChessCoachAppElementTest >> testSetupWizard [
 ChessCoachAppElementTest >> testShowInTheHomeNotificationOpensGames [
 
 	| show |
-	session notifications post: (MMNotification
-			 key: 'games'
-			 kind: #newGames
-			 title: '2 new games'
-			 text: '').
+	self uiDo: [
+			session notifications post: (MMNotification
+					 key: 'games'
+					 kind: #newGames
+					 title: '2 new games'
+					 text: '') ].
 	self uiDo: [ app showPage: #Home ].
 	self uiDo: [ app home update ].
 	app home allChildrenBreadthFirstDo: [ :each |
@@ -762,16 +748,16 @@ ChessCoachAppElementTest >> testShowInTheHomeNotificationOpensGames [
 ChessCoachAppElementTest >> testSortingKeepsTheShownGameSelected [
 
 	| reviewed column |
-	session login.
-	session loadMoreGames.
-	scripter settle.
+	self uiDo: [
+			session login.
+			session loadMoreGames ].
 	reviewed := app games last.
-	session saveReview: (session newReviewFor: reviewed).
-	scripter settle.
+	self uiDo: [ session saveReview: (session newReviewFor: reviewed) ].
 	self uiDo: [ app selectGameAt: app games size ].
 	column := app gameTable columns last.
-	column nextSort.
-	self uiDo: [ app gameTable dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
+	self uiDo: [
+			column nextSort.
+			app gameTable dispatchEvent: (ToTableColumnSortRequestEvent column: column) ].
 	self assert: (app games first == reviewed or: [ app games last == reviewed ]).
 	self deny: app games last == reviewed description: 'reviewed games first'.
 	self assert: (app games at: app gameList selectionModel firstIndex) == reviewed
@@ -793,11 +779,13 @@ ChessCoachAppElementTest >> testStatsAndOpeningsRememberTheChoices [
 	self uiDo: [ app showPage: #Stats ].
 	self uiDo: [ app dashboard chooseSpeed: 'blitz' ].
 	self assert: (session settings at: 'statsSpeed') equals: 'blitz'.
-	app dashboard speed: nil.
-	app updateDashboard.
+	self uiDo: [
+			app dashboard speed: nil.
+			app updateDashboard ].
 	self assert: app dashboard speed equals: 'blitz'.
-	session settings at: 'openingsColor' put: 'black'.
-	session settings at: 'openingsPeriod' put: 30.
+	self uiDo: [
+			session settings at: 'openingsColor' put: 'black'.
+			session settings at: 'openingsPeriod' put: 30 ].
 	openings := OpeningsElement new.
 	openings session: session.
 	self assert: openings newTree color equals: #black.
@@ -837,12 +825,12 @@ ChessCoachAppElementTest >> testSwitchingBackToGamesWithGamesListed [
 ChessCoachAppElementTest >> testTheBellShowsUnreadNotifications [
 
 	self deny: app bellBadge isVisible description: 'no dot at first'.
-	session notifications post: (MMNotification
-			 key: 'new-games'
-			 kind: #newGames
-			 title: '2 new games'
-			 text: 'Downloaded from your accounts').
-	scripter settle.
+	self uiDo: [
+			session notifications post: (MMNotification
+					 key: 'new-games'
+					 kind: #newGames
+					 title: '2 new games'
+					 text: 'Downloaded from your accounts') ].
 	self assert: app bellBadge isVisible description: 'dot after posting'.
 	self assert: app bell bounds inSpace right > (app space extent x - 60) description: 'bell at the right'.
 	app bell eventSimulator mouseDown.
@@ -871,7 +859,7 @@ ChessCoachAppElementTest >> testTheGameListScrollbarIsBesideTheRows [
 ChessCoachAppElementTest >> testTheGamePaneIsAsWideAsTheCoachPanelAndTheTableTakesTheRest [
 
 	| table pane |
-	scripter space extent: 1400 @ 800.
+	self uiDo: [ scripter space extent: 1400 @ 800 ].
 	self uiDo: [ app showPage: #Games ].
 	table := app gameTable.
 	pane := table parent children last.
@@ -887,8 +875,8 @@ ChessCoachAppElementTest >> testTheGameTableKeepsItsColumnsWhenFirstShownFromAno
 	statsApp := ChessCoachAppElement session: session.
 	statsApp showPage: #Stats.
 	statsScripter := self scripterOn: statsApp.
-	statsApp showPage: #Games.
-	4 timesRepeat: [ statsScripter settle ].
+	self uiDo: [ statsApp showPage: #Games ] in: statsScripter space.
+	3 timesRepeat: [ statsScripter settle ].
 	lefts := statsApp gameTable header cellContainers collect: [ :each | each bounds inSpace left ].
 	self assert: lefts asSet size equals: lefts size
 ]
@@ -930,8 +918,7 @@ ChessCoachAppElementTest >> testUpdateButtonIsEnabledWhenANewerVersionExists [
 	session updater: (MMUpdaterStub new
 			 current: 'v1.1.1' tags: #( 'v1.2.0' ) failure: nil;
 			 yourself).
-	session checkForUpdate.
-	scripter settle.
+	self uiDo: [ session checkForUpdate ].
 	self assert: app updateButton isEnabled.
 	self assert: app updateButton labelText asString equals: 'Update to v1.2.0'.
 	self uiDo: [ app updateApp ].

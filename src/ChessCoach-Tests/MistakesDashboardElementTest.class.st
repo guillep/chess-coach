@@ -84,9 +84,12 @@ MistakesDashboardElementTest >> testShowsFrequenciesPhasesTrendAndDetail [
 	self assert: (dashboard texts includes: 'Perception').
 	dashboard selectTag: 'hope-chess'.
 	self assert: (dashboard texts includes: '2026-10-01 · game g1, move 11: too fast').
-	space extent: 1200 @ 1600.
-	space root addChild: dashboard.
-	4 timesRepeat: [ space settle ].
+	self
+		uiDo: [
+				space extent: 1200 @ 1600.
+				space root addChild: dashboard ]
+		in: space.
+	3 timesRepeat: [ space settle ].
 	dashboard detail children last eventSimulator click.
 	space settle.
 	self assert: selected gameId equals: 'g1'

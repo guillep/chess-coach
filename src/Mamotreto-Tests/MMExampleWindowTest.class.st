@@ -37,9 +37,9 @@ MMExampleWindowTest >> setUp [
 		          session: session;
 		          yourself.
 	scripter := BlDevScripter new.
-	scripter element: window.
-	scripter space extent: 1000 @ 700.
-	scripter settle
+	self uiDo: [
+			scripter element: window.
+			scripter space extent: 1000 @ 700 ]
 ]
 
 { #category : 'tests' }
@@ -50,8 +50,7 @@ MMExampleWindowTest >> testAFailedUpdateIsNotifiedAndTheWindowStaysOpen [
 		           current: 'v1.0.0' tags: #(  ) failure: 'no network';
 		           yourself.
 	session updater: updater.
-	window updateAppTo: 'v1.1.0'.
-	scripter settle.
+	self uiDo: [ window updateAppTo: 'v1.1.0' ].
 	self assert: window isAttachedToSceneGraph.
 	self deny: (updater log includes: #quit).
 	self assert: session notifications visible first title equals: 'Update failed'
@@ -61,8 +60,7 @@ MMExampleWindowTest >> testAFailedUpdateIsNotifiedAndTheWindowStaysOpen [
 MMExampleWindowTest >> testGreetButtonRunsTheService [
 
 	| button |
-	window showPage: #Greetings.
-	scripter settle.
+	self uiDo: [ window showPage: #Greetings ].
 	button := self buttonLabelled: 'Greet'.
 	scripter click onChildFromBlock: [ :root | button ].
 	scripter syncContinue.
@@ -92,9 +90,11 @@ MMExampleWindowTest >> testManyNotificationsScrollInsteadOfLeavingTheScreen [
 					 text: 'Something happened that is worth a line of text.') ].
 	panel := window newNotificationsPanel.
 	panelScripter := BlDevScripter new.
-	panelScripter element: panel.
-	panelScripter space extent: 400 @ 2000.
-	panelScripter settle.
+	self
+		uiDo: [
+				panelScripter element: panel.
+				panelScripter space extent: 400 @ 2000 ]
+		in: panelScripter space.
 	self assert: panel height > 300.
 	self assert: panel height <= (700 * 0.7 + 80).
 	self assert: (panel childWithId: #clearNotifications) isEnabled
@@ -103,11 +103,9 @@ MMExampleWindowTest >> testManyNotificationsScrollInsteadOfLeavingTheScreen [
 { #category : 'tests' }
 MMExampleWindowTest >> testShowPage [
 
-	window showPage: #Look.
-	scripter settle.
+	self uiDo: [ window showPage: #Look ].
 	self assert: window navigation selecter selectedIndex equals: 2.
-	window showPage: #Greetings.
-	scripter settle.
+	self uiDo: [ window showPage: #Greetings ].
 	self assert: window navigation selecter selectedIndex equals: 1
 ]
 
@@ -142,8 +140,7 @@ MMExampleWindowTest >> testTheRailShowsTheAppPages [
 MMExampleWindowTest >> testTheServiceIsNotifiedUnderTheBell [
 
 	self deny: window bellBadge visibility isVisible.
-	session greet.
-	scripter settle.
+	self uiDo: [ session greet ].
 	self assert: window bellBadge visibility isVisible.
 	self assert: session notifications visible first title equals: 'Hello'
 ]
@@ -162,11 +159,9 @@ MMExampleWindowTest >> testTheServiceIsScheduledWithTheUpdates [
 { #category : 'tests' }
 MMExampleWindowTest >> testTheThemeFollowsTheSetting [
 
-	session settings at: 'appTheme' put: 'Dark'.
-	scripter settle.
+	self uiDo: [ session settings at: 'appTheme' put: 'Dark' ].
 	self assert: window background paint color equals: (MMExampleApp new palette at: #darkBackground).
-	session settings at: 'appTheme' put: 'Light'.
-	scripter settle.
+	self uiDo: [ session settings at: 'appTheme' put: 'Light' ].
 	self assert: window background paint color equals: (MMExampleApp new palette at: #lightBackground)
 ]
 
@@ -178,8 +173,14 @@ MMExampleWindowTest >> testUpdateKeepsTheWindowOpenAndQuitsOnceInstalled [
 		           current: 'v1.0.0' tags: #(  ) failure: nil;
 		           yourself.
 	session updater: updater.
-	window updateAppTo: 'v1.1.0'.
-	scripter settle.
+	self uiDo: [ window updateAppTo: 'v1.1.0' ].
 	self assert: window isAttachedToSceneGraph.
 	self assert: updater log last equals: #quit
+]
+
+{ #category : 'helpers' }
+MMExampleWindowTest >> uiDo: aBlock [
+	"Run aBlock in the UI process of the window's space and wait until it settles"
+
+	self uiDo: aBlock in: scripter space
 ]

@@ -52,14 +52,16 @@ MoveComparisonTableTest >> testLaysOutInASpace [
 		         analysis: fixture analysisForTests
 		         candidates: Dictionary new
 		         runner: [ :aBlock | aBlock value ].
-	space extent: 400 @ 400.
-	space root addChild: (ToElement new
-			 layout: BlLinearLayout vertical;
-			 width: 340;
-			 vFitContent;
-			 addChild: table;
-			 yourself).
-	space settle.
+	self
+		uiDo: [
+				space extent: 400 @ 400.
+				space root addChild: (ToElement new
+						 layout: BlLinearLayout vertical;
+						 width: 340;
+						 vFitContent;
+						 addChild: table;
+						 yourself) ]
+		in: space.
 	self assert: table width > 0
 ]
 

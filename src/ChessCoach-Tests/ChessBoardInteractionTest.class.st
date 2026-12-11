@@ -30,19 +30,23 @@ ChessBoardInteractionTest >> setUp [
 	board chessPosition: ChessPosition initial.
 	board whenMoveMarkedDo: [ :uci | marked add: uci ].
 	scripter := BlDevScripter new.
-	scripter element: board.
-	scripter space extent: 400 @ 400.
-	scripter settle
+	self
+		uiDo: [
+				scripter element: board.
+				scripter space extent: 400 @ 400 ]
+		in: scripter space
 ]
 
 { #category : 'tests' }
 ChessBoardInteractionTest >> testArrowsAreDrawnAboveTheBoardWithoutBlockingInput [
 
 	| layerChildren |
-	board arrows: {
-			(ChessArrow uci: 'e2e4' style: #played).
-			(ChessArrow uci: 'g1f3' style: #subject) }.
-	scripter settle.
+	self
+		uiDo: [
+				board arrows: {
+						(ChessArrow uci: 'e2e4' style: #played).
+						(ChessArrow uci: 'g1f3' style: #subject) } ]
+		in: scripter space.
 	self assert: (board arrows collect: [ :each | each uci ]) asArray equals: #( 'e2e4' 'g1f3' ).
 	layerChildren := board children last children.
 	self assert: layerChildren size equals: 2.
@@ -98,11 +102,10 @@ ChessBoardInteractionTest >> testDragMarksAMove [
 { #category : 'tests' }
 ChessBoardInteractionTest >> testOrientationAndPromotion [
 
-	board orientation: #black.
-	scripter settle.
+	self uiDo: [ board orientation: #black ] in: scripter space.
 	self assert: (board squareElementAt: 'h1') bounds inSpace bounds origin equals: 0 @ 0.
 	self assert: ((board squareElementAt: 'e2') children includes: (board pieceElements at: 'e2')).
-	board chessPosition: (ChessPosition fromFEN: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1').
+	self uiDo: [ board chessPosition: (ChessPosition fromFEN: '4k3/P7/8/8/8/8/8/4K3 w - - 0 1') ] in: scripter space.
 	self clickOn: 'a7'.
 	self clickOn: 'a8'.
 	self assert: marked asArray equals: #( 'a7a8q' )

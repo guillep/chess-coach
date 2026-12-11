@@ -184,13 +184,15 @@ CoachElementTest >> testCopyFENAndPGN [
 	| buttons saved |
 	saved := Clipboard clipboardText.
 	buttons := coach titleActions first: 2.
-	space extent: 400 @ 200.
-	space root addChild: (ToElement new
-			 layout: (BlLinearLayout horizontal cellSpacing: 10);
-			 fitContent;
-			 addChildren: buttons;
-			 yourself).
-	space settle.
+	self
+		uiDo: [
+				space extent: 400 @ 200.
+				space root addChild: (ToElement new
+						 layout: (BlLinearLayout horizontal cellSpacing: 10);
+						 fitContent;
+						 addChildren: buttons;
+						 yourself) ]
+		in: space.
 	[
 		buttons first eventSimulator click.
 		space settle.
@@ -257,13 +259,15 @@ CoachElementTest >> testMarkingWithTheKeyboard [
 	fixture := CoachReviewTest new.
 	fixture setUp.
 	marking := fixture newReviewMarking.
-	session := (LichessAPIClientStub withGames: 0) newSessionOn:
-		           FileSystem memory root.
+	session := (LichessAPIClientStub withGames: 0) newSessionOn: FileSystem memory root.
 	coach := CoachElement new.
 	coach session: session entry: nil review: marking.
 	keys := BlDevScripter new.
-	keys element: coach.
-	keys space extent: 1100 @ 700.
+	self
+		uiDo: [
+				keys element: coach.
+				keys space extent: 1100 @ 700 ]
+		in: keys space.
 	self assert: coach mode equals: #marking.
 	keys keyClick: KeyboardKey right.
 	keys keyClick: KeyboardKey right.

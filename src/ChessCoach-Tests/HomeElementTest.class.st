@@ -90,9 +90,7 @@ HomeElementTest >> testColumnsScaleAndRowsKeepTheirHeight [
 { #category : 'tests' }
 HomeElementTest >> testConfigureCyclesAnOptionLive [
 
-	session homeConfiguration grid
-		place: self widgets first
-		at: (0 @ 0 extent: 12 @ 14).
+	self uiDo: [ session homeConfiguration grid place: self widgets first at: (0 @ 0 extent: 12 @ 14) ].
 	self click: 'Customize'.
 	self click: 'Configure'.
 	self click: 'Result: any'.
@@ -137,9 +135,9 @@ HomeElementTest >> testDroppingAndResizingSnapToCells [
 
 	| widget |
 	widget := self widgets last.
-	home drop: widget at: 3 @ -50.
+	self uiDo: [ home drop: widget at: 3 @ -50 ].
 	self assert: widget cell origin equals: 0 @ 0.
-	home resize: widget to: 1 @ 1.
+	self uiDo: [ home resize: widget to: 1 @ 1 ].
 	self assert: widget cell extent equals: widget class minimumExtent
 ]
 
@@ -151,7 +149,7 @@ HomeElementTest >> testEditingAddsAndDoneSaves [
 	self assert: home cards size equals: 5.
 	self click: 'Done'.
 	self assert: (root / 'home.json') exists.
-	session homeConfiguration reload.
+	self uiDo: [ session homeConfiguration reload ].
 	self assert: self widgets size equals: 5
 ]
 
@@ -179,12 +177,10 @@ HomeElementTest >> testEveryUnreviewedMomentKeepsAReviewOpen [
 HomeElementTest >> testFilterByColor [
 
 	| filter |
-	session lichessUsername: 'alice'.
+	self uiDo: [ session lichessUsername: 'alice' ].
 	filter := GameFilter new.
 	filter at: 'color' put: 'white'.
-	self
-		assert: (session gamesPassing: filter) size
-		equals: session games size.
+	self assert: (session gamesPassing: filter) size equals: session games size.
 	filter at: 'color' put: 'black'.
 	self assert: (session gamesPassing: filter) isEmpty
 ]
@@ -257,12 +253,13 @@ HomeElementTest >> testNotificationsCanBeDismissedAndShown [
 	| shown |
 	shown := false.
 	home whenShowGamesDo: [ shown := true ].
-	session notifications post: (MMNotification
-			 key: 'games'
-			 kind: #newGames
-			 title: '2 new games'
-			 text: '').
-	self uiDo: [ home update ].
+	self uiDo: [
+			session notifications post: (MMNotification
+					 key: 'games'
+					 kind: #newGames
+					 title: '2 new games'
+					 text: '').
+			home update ].
 	self pulse.
 	self click: 'Show'.
 	self assert: shown.
@@ -276,12 +273,13 @@ HomeElementTest >> testNotificationsHonourKindsUnreadAndCount [
 	"Rows come with a separator between them"
 
 	| widget |
-	#( #newGames #update #error ) doWithIndex: [ :kind :index |
-			session notifications post: (MMNotification
-					 key: 'k' , index printString
-					 kind: kind
-					 title: kind asString
-					 text: '') ].
+	self uiDo: [
+			#( #newGames #update #error ) doWithIndex: [ :kind :index |
+					session notifications post: (MMNotification
+							 key: 'k' , index printString
+							 kind: kind
+							 title: kind asString
+							 text: '') ] ].
 	widget := HomeNotificationsWidget atCell: (0 @ 0 extent: 6 @ 4).
 	self assert: (widget rowsOn: home) size equals: 5.
 	widget option: 'count' put: 2.
@@ -289,11 +287,9 @@ HomeElementTest >> testNotificationsHonourKindsUnreadAndCount [
 	widget option: 'count' put: nil.
 	widget option: 'hiddenKinds' put: #( 'error' ).
 	self assert: (widget rowsOn: home) size equals: 3.
-	session notifications markAllRead.
+	self uiDo: [ session notifications markAllRead ].
 	widget option: 'unreadOnly' put: true.
-	self
-		assert: (widget rowsOn: home) first text asString
-		equals: 'No notifications'
+	self assert: (widget rowsOn: home) first text asString equals: 'No notifications'
 ]
 
 { #category : 'tests' }
@@ -317,7 +313,7 @@ HomeElementTest >> testNumbersShowWhatWasChosen [
 HomeElementTest >> testRatingComesFromMyNewestGameWithOne [
 
 	| game |
-	session lichessUsername: 'alice'.
+	self uiDo: [ session lichessUsername: 'alice' ].
 	self assert: (session ratingAt: nil) isNil.
 	game := LichessAPIClientStub gameNumber: 26.
 	game at: 'pgn' put: '[White "alice"]
@@ -327,7 +323,7 @@ HomeElementTest >> testRatingComesFromMyNewestGameWithOne [
 
 1. e4 e5 1-0'.
 	api addNewestGame: game.
-	session refresh.
+	self uiDo: [ session refresh ].
 	self assert: (session ratingAt: nil) equals: 1500
 ]
 
@@ -335,7 +331,7 @@ HomeElementTest >> testRatingComesFromMyNewestGameWithOne [
 HomeElementTest >> testRemovingAConfiguredWidgetAsksFirst [
 
 	self click: 'Customize'.
-	self widgets first option: 'count' put: 2.
+	self uiDo: [ self widgets first option: 'count' put: 2 ].
 	self click: 'Remove'.
 	self assert: home cards size equals: 4.
 	self click: 'No'.

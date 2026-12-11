@@ -12,7 +12,7 @@ MoveListElementTest >> testArrowKeysNavigate [
 	list := MoveListElement new.
 	list game: (PGNParser new parse: '1. e4 e5 2. Nf3').
 	scripter := BlDevScripter new.
-	scripter element: list.
+	self uiDo: [ scripter element: list ] in: scripter space.
 	scripter requestFocus.
 	scripter keyClick: KeyboardKey right.
 	scripter keyClick: KeyboardKey right.
@@ -29,7 +29,7 @@ MoveListElementTest >> testClickingAMoveEnablesArrowKeys [
 	list := MoveListElement new.
 	list game: (PGNParser new parse: '1. e4 e5 2. Nf3').
 	scripter := BlDevScripter new.
-	scripter element: list.
+	self uiDo: [ scripter element: list ] in: scripter space.
 	scripter click onChildFromBlock: [ :element | (element childAt: 3) childAt: 2 ].
 	scripter keyClick: KeyboardKey right.
 	scripter syncPlay.

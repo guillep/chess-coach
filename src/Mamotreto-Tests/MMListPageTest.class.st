@@ -27,9 +27,11 @@ MMListPageTest >> setUp [
 	page addTab: 'Overview' building: [ :holder | holder addChild: (ToLabel text: 'Overview of ' , selection) ].
 	page addTab: 'More' building: [ :holder | holder addChild: (ToLabel text: 'More on ' , selection) ].
 	scripter := BlDevScripter new.
-	scripter element: page.
-	scripter space extent: 1000 @ 700.
-	scripter settle
+	self
+		uiDo: [
+				scripter element: page.
+				scripter space extent: 1000 @ 700 ]
+		in: scripter space
 ]
 
 { #category : 'helpers' }
@@ -48,19 +50,15 @@ MMListPageTest >> testTheTabsFollowTheSelectionAndAConfirmationTakesTheirPlace [
 
 	self assert: (self shownTexts includes: 'Overview of nothing').
 	selection := 'PR 5'.
-	page refreshPane.
-	scripter settle.
+	self uiDo: [ page refreshPane ] in: scripter space.
 	self assert: (self shownTexts includes: 'Overview of PR 5').
-	page showTab: 'More'.
-	scripter settle.
+	self uiDo: [ page showTab: 'More' ] in: scripter space.
 	self assert: (self shownTexts includes: 'More on PR 5').
-	page showInPane: (ToLabel text: 'Really?').
-	scripter settle.
+	self uiDo: [ page showInPane: (ToLabel text: 'Really?') ] in: scripter space.
 	self assert: (self shownTexts includes: 'Really?').
 	self deny: (self shownTexts includes: 'More on PR 5').
 	self assert: (page childWithId: #act) isAttachedToSceneGraph.
-	page refreshPane.
-	scripter settle.
+	self uiDo: [ page refreshPane ] in: scripter space.
 	self deny: (self shownTexts includes: 'Really?').
 	self assert: (self shownTexts includes: 'More on PR 5')
 ]

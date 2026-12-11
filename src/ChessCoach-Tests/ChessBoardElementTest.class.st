@@ -11,13 +11,18 @@ ChessBoardElementTest >> testAnArrowFollowsADrag [
 	| board scripter |
 	board := ChessBoardElement new.
 	scripter := BlDevScripter new.
-	scripter element: board.
-	scripter space extent: 400 @ 400.
-	scripter settle.
-	board pressedOn: 'e2'.
-	board enteredOn: 'e4'.
+	self
+		uiDo: [
+				scripter element: board.
+				scripter space extent: 400 @ 400 ]
+		in: scripter space.
+	self
+		uiDo: [
+				board pressedOn: 'e2'.
+				board enteredOn: 'e4' ]
+		in: scripter space.
 	self assert: board arrowLayer childrenCount equals: 1.
-	board cancelDrag.
+	self uiDo: [ board cancelDrag ] in: scripter space.
 	self assert: board arrowLayer childrenCount equals: 0
 ]
 

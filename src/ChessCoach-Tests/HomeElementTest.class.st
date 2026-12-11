@@ -24,10 +24,9 @@ HomeElementTest >> buttonsIn: anElement [
 
 { #category : 'support' }
 HomeElementTest >> click: aPrefix [
-	"Click the first button whose text starts so"
+	"Click the first button whose text starts so. The event simulator settles the space itself, so it runs from the test process, never inside uiDo:"
 
-	BlSpace simulateClickOn: ((self buttonsIn: home) detect: [ :each |
-			 (self textOf: each) beginsWith: aPrefix ]).
+	((self buttonsIn: home) detect: [ :each | (self textOf: each) beginsWith: aPrefix ]) eventSimulator click.
 	self pulse
 ]
 
@@ -47,9 +46,10 @@ HomeElementTest >> setUp [
 	session login.
 	session loadMoreGames.
 	home := HomeElement new.
-	space extent: 1000 @ 800.
-	space root addChild: home.
-	home session: session.
+	self uiDo: [
+			space extent: 1000 @ 800.
+			space root addChild: home.
+			home session: session ].
 	self pulse
 ]
 
@@ -69,7 +69,7 @@ HomeElementTest >> testColumnsScaleAndRowsKeepTheirHeight [
 
 	| before |
 	before := home cards first extent.
-	space extent: 2000 @ 1600.
+	self uiDo: [ space extent: 2000 @ 1600 ].
 	self pulse.
 	self assert: home cards first extent x > before x.
 	self assert: home cards first extent y equals: before y.
@@ -149,7 +149,7 @@ HomeElementTest >> testEditingTheTitleIsKeptOnDone [
 
 	self click: 'Customize'.
 	self click: 'Configure'.
-	home titleField text: 'Mine'.
+	self uiDo: [ home titleField text: 'Mine' ].
 	self click: 'Done'.
 	self assert: self widgets first title equals: 'Mine'
 ]
@@ -230,9 +230,9 @@ HomeElementTest >> testNarrowWindowStacksWithoutChangingCells [
 
 	| cells tops |
 	cells := self widgets collect: [ :each | each cell ].
-	space extent: 500 @ 800.
+	self uiDo: [ space extent: 500 @ 800 ].
 	self pulse.
-	home placeCards.
+	self uiDo: [ home placeCards ].
 	self pulse.
 	tops := home cards collect: [ :each | each position y ].
 	self assert: tops asSet size equals: 4.
@@ -251,12 +251,11 @@ HomeElementTest >> testNotificationsCanBeDismissedAndShown [
 			 kind: #newGames
 			 title: '2 new games'
 			 text: '').
-	home update.
+	self uiDo: [ home update ].
 	self pulse.
 	self click: 'Show'.
 	self assert: shown.
-	BlSpace simulateClickOn: ((self buttonsIn: home cards third) detect: [ :each |
-			 (self textOf: each) isEmpty ]).
+	((self buttonsIn: home cards third) detect: [ :each | (self textOf: each) isEmpty ]) eventSimulator click.
 	self pulse.
 	self assert: session notifications visible isEmpty
 ]
@@ -417,6 +416,13 @@ HomeElementTest >> textOf: aButton [
 	^ aButton label
 		  ifNil: [ '' ]
 		  ifNotNil: [ :label | label text asString ]
+]
+
+{ #category : 'support' }
+HomeElementTest >> uiDo: aBlock [
+	"Run aBlock in the space's UI process and wait until it settles"
+
+	self uiDo: aBlock in: space
 ]
 
 { #category : 'support' }

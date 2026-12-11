@@ -16,9 +16,9 @@ Class {
 { #category : 'helpers' }
 CoachElementTest >> answer: aString [
 
-	coach answerField text: aString.
-	coach submitText.
-	scripter settle
+	self uiDo: [
+			coach answerField text: aString.
+			coach submitText ]
 ]
 
 { #category : 'helpers' }
@@ -71,9 +71,9 @@ CoachElementTest >> setUp [
 	coach backgroundRunner: [ :work | work value ].
 	coach session: session entry: nil review: review.
 	scripter := BlDevScripter new.
-	scripter element: coach.
-	scripter space extent: 1100 @ 700.
-	scripter settle
+	self uiDo: [
+			scripter element: coach.
+			scripter space extent: 1100 @ 700 ]
 ]
 
 { #category : 'tests' }
@@ -83,16 +83,14 @@ CoachElementTest >> testAWholeMoment [
 	self assert: (self momentRows includes: 'Move 2 (Nf3) · only move found · −0.00').
 	self assert: (self momentRows includes: 'Move 4 (Ng5) · mistake · −2.00').
 	self assert: (coach stateIconNameOf: review moments last) equals: 'outlined_radiobuttonunchecked'.
-	coach continueReview.
-	scripter settle.
+	self uiDo: [ coach continueReview ].
 	self assert: review currentQuestion kind equals: #whatDidYouSee.
 	self assert: (self zoneTexts includes: 'I calculated the line').
 	self answer: 'The bishop'.
 	self assert: (self zoneTexts includes: 'Well found: no mistake to tag.').
 	self assert: review moments first labels isEmpty.
 	self assert: (coach stateIconNameOf: review moments first) equals: 'outlined_checkcircle'.
-	coach nextMoment.
-	scripter settle.
+	self uiDo: [ coach nextMoment ].
 	self assert: (coach header text asString includesSubstring: 'Moment 2 of 2 · move 4 (Ng5)').
 	self assert: coach board orientation equals: #white.
 	"First find what punishes Ng5, on the position after it: one move"
@@ -107,13 +105,13 @@ CoachElementTest >> testAWholeMoment [
 	self clickOn: 'e1'.
 	self clickOn: 'e5'.
 	self assert: coach message equals: 'Illegal move'.
-	coach submitMoves.
-	scripter settle.
+	self uiDo: [ coach submitMoves ].
 	self assert: (self zoneTexts includes: 'Why did you play Ng5?').
 	self assert: (self zoneTexts includes: 'It looked natural (intuition)').
 	self deny: (self zoneTexts includes: 'Intuition').
-	coach addQuickAnswer: 'It looked natural (intuition)'.
-	coach addQuickAnswer: 'No time'.
+	self uiDo: [
+			coach addQuickAnswer: 'It looked natural (intuition)'.
+			coach addQuickAnswer: 'No time' ].
 	self assert: coach answerField text asString equals: 'It looked natural (intuition). No time. '.
 	self answer: 'I wanted to attack f7'.
 	self assert:
@@ -124,8 +122,7 @@ CoachElementTest >> testAWholeMoment [
 	self clickOn: 'd3'.
 	self assert: (self arrowsOfStyle: #candidate) asArray equals: #( 'd2d3' ).
 	self assert: (self zoneTexts includes: 'Marked: d3').
-	coach submitMoves.
-	scripter settle.
+	self uiDo: [ coach submitMoves ].
 	self assert: (self zoneTexts includes: 'You didn''t consider d4. Why?').
 	self assert: (self zoneTexts includes: 'I didn''t see it').
 	self assert: (self arrowsOfStyle: #subject) asArray equals: #( 'd2d4' ).
@@ -136,17 +133,15 @@ CoachElementTest >> testAWholeMoment [
 	self assert: (self zoneTexts includes: 'Missed opponent threat · perception (70%)').
 	self assert: review mistakeRecords first labels size equals: 1.
 	self assert: (self arrowsOfStyle: #engine) asArray equals: #( 'd2d4' ).
-	coach toggleTag: 'missed-opponent-threat'.
+	self uiDo: [ coach toggleTag: 'missed-opponent-threat' ].
 	self assert: review mistakeRecords first labels isEmpty.
-	coach toggleTag: 'missed-opponent-threat'.
+	self uiDo: [ coach toggleTag: 'missed-opponent-threat' ].
 	self assert: (self zoneTexts includes: 'Missed opponent threat · perception (70%)').
 	self assert: review mistakeRecords first labels size equals: 1.
 	"Any other tag is added from the dropdown"
-	(coach currentZone childWithId: #addTag) selecter selectIndex: 1.
-	scripter settle.
+	self uiDo: [ (coach currentZone childWithId: #addTag) selecter selectIndex: 1 ].
 	self assert: review mistakeRecords first labels size equals: 2.
-	coach nextMoment.
-	scripter settle.
+	self uiDo: [ coach nextMoment ].
 	self assert: coach mode equals: #summary.
 	self assert: (self zoneTexts anySatisfy: [ :each | each beginsWith: 'Move 4 (Ng5)' ])
 ]
@@ -174,11 +169,10 @@ CoachElementTest >> testBusyShowsAProgressBar [
 
 	| bars circles |
 	coach backgroundRunner: [ :aBlock | "the work never ends" ].
-	coach busy: 'Working' while: [ ] then: [ ].
+	self uiDo: [ coach busy: 'Working' while: [ ] then: [ ] ].
 	circles := coach allChildrenBreadthFirstSelect: [ :each | each isKindOf: ToProgressCircle ].
 	self assert: circles size equals: 1.
-	coach showBusy: 'Half way' progress: 1 / 2.
-	scripter settle.
+	self uiDo: [ coach showBusy: 'Half way' progress: 1 / 2 ].
 	bars := coach allChildrenBreadthFirstSelect: [ :each | each isKindOf: ToProgressBar ].
 	self assert: bars size equals: 1.
 	self assert: bars first valueInPercentage equals: 1 / 2
@@ -214,24 +208,20 @@ CoachElementTest >> testCopyFENWhileMarkingCopiesTheReplayBoard [
 	[
 		marking := fixture newReviewMarking.
 		markingCoach := CoachElement new.
-		markingCoach
-			session: ((LichessAPIClientStub withGames: 0) newSessionOn: FileSystem memory root)
-			entry: nil
-			review: marking.
+		markingCoach session: ((LichessAPIClientStub withGames: 0) newSessionOn: FileSystem memory root) entry: nil review: marking.
 		fenButton := markingCoach titleActions first.
-		space extent: 1100 @ 760.
-		space root addChildren: { markingCoach. fenButton }.
-		markingCoach replay moveList selectMoveAt: 3.
-		space settle.
+		self
+			uiDo: [
+					space extent: 1100 @ 760.
+					space root addChildren: {
+							markingCoach.
+							fenButton }.
+					markingCoach replay moveList selectMoveAt: 3 ]
+			in: space.
 		self assert: markingCoach mode equals: #marking.
-		self
-			deny: markingCoach replay boardElement chessPosition fen
-			equals: markingCoach board chessPosition fen.
+		self deny: markingCoach replay boardElement chessPosition fen equals: markingCoach board chessPosition fen.
 		fenButton eventSimulator click.
-		self
-			assert: Clipboard clipboardText asString
-			equals: markingCoach replay boardElement chessPosition fen ]
-		ensure: [
+		self assert: Clipboard clipboardText asString equals: markingCoach replay boardElement chessPosition fen ] ensure: [
 			Clipboard clipboardText: saved.
 			fixture tearDown ]
 ]
@@ -241,24 +231,20 @@ CoachElementTest >> testListShowsPastMomentsAndReviewsOneMoment [
 
 	| moment |
 	moment := review moments last.
-	coach showMoment: moment.
-	scripter settle.
+	self uiDo: [ coach showMoment: moment ].
 	self assert: (self zoneTexts includes: 'Not reviewed yet.').
-	coach reviewShown.
-	scripter settle.
+	self uiDo: [ coach reviewShown ].
 	self assert: review currentMoment equals: moment.
-	coach submitMoves.
+	self uiDo: [ coach submitMoves ].
 	self answer: 'Attack'.
-	coach stop.
-	scripter settle.
+	self uiDo: [ coach stop ].
 	self assert: coach mode equals: #list.
 	self assert: review currentMoment isNil.
 	self assert: (self momentRows includes: 'Move 4 (Ng5) · mistake · −2.00').
 	self assert: (coach stateIconNameOf: moment) equals: 'outlined_timelapse'.
-	coach showMoment: moment.
-	scripter settle.
+	self uiDo: [ coach showMoment: moment ].
 	self assert: (self zoneTexts includes: 'You started this moment but did not finish it.').
-	coach reviewShown.
+	self uiDo: [ coach reviewShown ].
 	self assert: review currentQuestion kind equals: #candidates
 ]
 
@@ -292,11 +278,10 @@ CoachElementTest >> testMarkingWithTheKeyboard [
 { #category : 'tests' }
 CoachElementTest >> testRefreshKeepsTheAnswerBeingTyped [
 
-	coach continueReview.
-	scripter settle.
-	coach answerField text: 'I was looking at'.
-	coach refresh.
-	scripter settle.
+	self uiDo: [ coach continueReview ].
+	self uiDo: [
+			coach answerField text: 'I was looking at'.
+			coach refresh ].
 	self assert: coach answerField text asString equals: 'I was looking at'.
 	self answer: 'The bishop'.
 	self assert: coach answerField isNil
@@ -305,17 +290,17 @@ CoachElementTest >> testRefreshKeepsTheAnswerBeingTyped [
 { #category : 'tests' }
 CoachElementTest >> testReport [
 
-	coach continueReview.
+	self uiDo: [ coach continueReview ].
 	self answer: 'The bishop'.
-	coach nextMoment.
-	coach submitMoves.
+	self uiDo: [
+			coach nextMoment.
+			coach submitMoves ].
 	self answer: 'Attack'.
-	coach submitMoves.
-	scripter settle.
+	self uiDo: [ coach submitMoves ].
 	[ review currentMoment isRevealed ] whileFalse: [ self answer: 'No' ].
-	review classifyPending.
-	coach nextMoment.
-	scripter settle.
+	self uiDo: [
+			review classifyPending.
+			coach nextMoment ].
 	self assert: coach mode equals: #summary.
 	self assert: (self zoneTexts includes: 'Reviewed 2 of 2 moments').
 	self assert: (self zoneTexts includes: 'Mistakes 1 · Only moves found 1').
@@ -357,8 +342,7 @@ CoachElementTest >> testSelectingAMomentRowOpensIt [
 	self deny:
 		(coach currentZone children anySatisfy: [ :each |
 			 (each isKindOf: ToButton) and: [ each labelText asString beginsWith: 'Move ' ] ]).
-	table list selecter selectIndex: 2.
-	scripter settle.
+	self uiDo: [ table list selecter selectIndex: 2 ].
 	self assert: coach mode equals: #moment.
 	self assert: (coach header text asString includesSubstring: 'move 4 (Ng5)')
 ]
@@ -368,16 +352,13 @@ CoachElementTest >> testSkippingAMoment [
 
 	| moment |
 	moment := review moments last.
-	coach showMoment: moment.
-	scripter settle.
+	self uiDo: [ coach showMoment: moment ].
 	self assert: (self zoneTexts includes: 'Skip this moment').
-	coach toggleDismissShown.
-	scripter settle.
+	self uiDo: [ coach toggleDismissShown ].
 	self assert: (self zoneTexts includes: 'You skipped this moment.').
 	self assert: (self zoneTexts includes: 'Bring it back').
 	self assert: (coach stateIconNameOf: moment) equals: 'outlined_block'.
-	coach toggleDismissShown.
-	scripter settle.
+	self uiDo: [ coach toggleDismissShown ].
 	self assert: (self zoneTexts includes: 'Not reviewed yet.')
 ]
 
@@ -394,10 +375,15 @@ CoachElementTest >> testTheListShowsTheFinalPosition [
 CoachElementTest >> testTheTimeBoxCutsBeforeTheNextMoment [
 
 	review timeBox: -1.
-	coach startNextAfter: 0.
-	scripter settle.
+	self uiDo: [ coach startNextAfter: 0 ].
 	self assert: coach mode equals: #summary.
 	self assert: review currentMoment isNil
+]
+
+{ #category : 'helpers' }
+CoachElementTest >> uiDo: aBlock [
+
+	self uiDo: aBlock in: scripter space
 ]
 
 { #category : 'helpers' }
